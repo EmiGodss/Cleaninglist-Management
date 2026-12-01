@@ -1198,6 +1198,19 @@
       return match && match.accessCode ? match.accessCode.trim().slice(0, 15) : '';
     }
 
+    // Resolves effective code for an item: uses saved code if present, otherwise falls back to Master DB accessCode
+    function resolveItemCode(item, persistIfDefault = false) {
+      if (!item) return '';
+      const field = item.type === 'CHECKIN' ? 'newCode' : 'lastCode';
+      const current = String(item[field] || '').trim();
+      if (current) return current;
+      const defaultCode = getDefaultCodeForUnit(item.unit);
+      if (defaultCode && persistIfDefault) {
+        item[field] = defaultCode;
+      }
+      return defaultCode;
+    }
+
     function processInputLines(date, text, selectedType, isDailyEntry = false) {
       if (!date || !text.trim()) return 0;
       if (!state.schedules[date]) state.schedules[date] = [];
@@ -1316,7 +1329,14 @@
       const entries = [];
       state.schedules[date].forEach(item => {
         const inspNote = extractInspectionNote(item.notes);
-        if (inspNote) entries.push({ unit: item.unit, cleaner: item.cleaner, code: ((item.type === 'CHECKIN' ? item.newCode : item.lastCode) || '').trim(), inspection: inspNote });
+        if (inspNote) {
+          entries.push({
+            unit: item.unit,
+            cleaner: item.cleaner,
+            code: resolveItemCode(item, false),
+            inspection: inspNote
+          });
+        }
       });
       return entries;
     }
@@ -1351,6 +1371,7 @@
       const fCheckout = document.getElementById('daily-florence-checkout'), fCheckin = document.getElementById('daily-florence-checkin'), yCheckout = document.getElementById('daily-yang-checkout'), yCheckin = document.getElementById('daily-yang-checkin');
       [fCheckout, fCheckin, yCheckout, yCheckin].forEach(el => el.innerHTML = '');
       let counts = { fOut: 0, fIn: 0, yOut: 0, yIn: 0 };
+      let backfilledAny = false;
       const fOutFrag = document.createDocumentFragment(), fInFrag = document.createDocumentFragment(), yOutFrag = document.createDocumentFragment(), yInFrag = document.createDocumentFragment();
 
       (state.schedules[date] || []).forEach(item => {
@@ -1359,7 +1380,9 @@
         const div = document.createElement('div');
         div.className = `unit-row-container daily-unit-container glass-card px-2 py-1 rounded-lg border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 my-1 ${isChecked ? 'opacity-40 line-through bg-slate-950/50' : ''}`;
         const codeField = item.type === 'CHECKOUT' ? 'lastCode' : 'newCode';
-        const codeVal = (item.type === 'CHECKOUT' ? (item.lastCode || '') : (item.newCode || '')) || getDefaultCodeForUnit(item.unit);
+        const hadSavedCode = !!String(item[codeField] || '').trim();
+        const codeVal = resolveItemCode(item, true);
+        if (!hadSavedCode && codeVal) backfilledAny = true;
         const clearType = item.type === 'CHECKOUT' ? 'checkout' : 'checkin';
         div.innerHTML = `
           <div class="flex items-center gap-2.5 w-full sm:w-[150px] shrink-0">
@@ -1384,6 +1407,10 @@
       document.getElementById('count-daily-y-out').innerText = counts.yOut;
       document.getElementById('count-daily-y-in').innerText = counts.yIn;
       renderDailyInspections(date);
+      if (backfilledAny) {
+        clearTimeout(fieldSyncTimer);
+        fieldSyncTimer = setTimeout(() => saveState(), 400);
+      }
     }
 
     function processWeeklyInput() {
@@ -1480,21 +1507,18 @@
         selectedIndex = 0;
       }
 
-      // Extracts the active unit prefix at the cursor (only if typing the first token on a line)
       function getCurrentUnitToken(el) {
         const pos = el.selectionStart || 0;
         const textBefore = el.value.slice(0, pos);
         const lineStart = textBefore.lastIndexOf('\n') + 1;
         const currentLineBeforeCursor = textBefore.slice(lineStart);
 
-        // If user already typed a space after the unit code (entering nights/tags), stop suggesting
         if (/\s/.test(currentLineBeforeCursor.trimStart())) return null;
 
         const leadingSpaces = currentLineBeforeCursor.match(/^\s*/)[0].length;
         const token = currentLineBeforeCursor.slice(leadingSpaces);
         if (!token) return null;
 
-        // Find end of this first token on the line so we don't overwrite nights/tags after it
         const fullLineEnd = el.value.indexOf('\n', pos);
         const lineRest = el.value.slice(pos, fullLineEnd === -1 ? el.value.length : fullLineEnd);
         const nextSpaceOffset = lineRest.search(/\s/);
@@ -1514,7 +1538,6 @@
 
         const before = activeInput.value.slice(0, tokenInfo.start);
         const after = activeInput.value.slice(tokenInfo.end);
-        // Add a trailing space only if there isn't already one
         const spacer = after.startsWith(' ') ? '' : ' ';
         activeInput.value = before + code + spacer + after;
 
@@ -1542,7 +1565,7 @@
 
           row.innerHTML = `<span class="${colorClass}">${item.code}</span><span class="${badgeClass}">${badgeText}</span>`;
           row.addEventListener('mousedown', (e) => {
-            e.preventDefault(); // Prevent input blur before selection
+            e.preventDefault();
             applySuggestion(item.code);
           });
           box.appendChild(row);
@@ -1562,7 +1585,6 @@
           return;
         }
 
-        // Prioritize prefix matches first, then partial matches
         const prefixMatches = [];
         const partialMatches = [];
         state.masterDB.forEach(item => {
@@ -1588,7 +1610,6 @@
           selectedIndex = (selectedIndex - 1 + matches.length) % matches.length;
           renderSuggestions();
         } else if (e.key === 'Tab' || (e.key === 'Enter' && matches.length > 0)) {
-          // Only intercept Enter if the typed text doesn't already exactly match the selected unit
           const tokenInfo = getCurrentUnitToken(e.target);
           if (tokenInfo && tokenInfo.query !== matches[selectedIndex].code.toUpperCase()) {
             e.preventDefault();
@@ -1601,7 +1622,6 @@
         }
       }
 
-      // Attach to all schedule unit entry fields
       ['daily-input', 'weekly-input', 'modal-add-input'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
