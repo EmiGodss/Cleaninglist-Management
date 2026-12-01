@@ -86,7 +86,21 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-3.5 pr-11 py-2.5 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+            <button type="button" onclick="togglePasswordVisibility()" id="toggle-password-btn" aria-label="Show password" title="Show / Hide Password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-cyan-300 transition-colors">
+              <!-- Eye Open Icon -->
+              <svg id="eye-open-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <!-- Eye Off Icon -->
+              <svg id="eye-closed-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
         </div>
         <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-800 text-xs text-rose-300 font-semibold"></div>
         <button type="submit" id="login-submit-btn" class="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 rounded-xl text-sm font-extrabold shadow-md transition-all">Sign In</button>
@@ -510,6 +524,20 @@
       isFirebaseReady = true;
     } catch (err) {
       updateSyncStatus('error', 'DB Offline');
+    }
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('login-password');
+      const eyeOpen = document.getElementById('eye-open-icon');
+      const eyeClosed = document.getElementById('eye-closed-icon');
+      const btn = document.getElementById('toggle-password-btn');
+      if (!pwdInput) return;
+
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+      eyeOpen.classList.toggle('hidden', isHidden);
+      eyeClosed.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
     }
 
     function handleLogin(e) {
