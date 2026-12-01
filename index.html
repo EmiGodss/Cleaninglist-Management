@@ -599,30 +599,32 @@
       { code: "WP1708D", cleaner: "YANG", address: "", bedrooms: "", parking: "" }
     ];
 
-    let storedMaster = JSON.parse(localStorage.getItem('masterDB'));
-    let state = {
-      masterDB: (storedMaster && storedMaster.length > 0) ? storedMaster : DEFAULT_MASTER,
-      schedules: JSON.parse(localStorage.getItem('schedules')) || {},
-      activeCleanerTab: 'FLORENCE'
-    };
-
     function normalizeMasterDB(list) {
       if (!Array.isArray(list)) return [];
-      return list.map(item => ({ code: item.code || "", cleaner: item.cleaner || "FLORENCE", address: item.address || "", bedrooms: item.bedrooms || "", parking: item.parking || "" }));
+      return list.map(item => ({ code: String(item.code || ""), cleaner: String(item.cleaner || "FLORENCE"), address: String(item.address || ""), bedrooms: String(item.bedrooms || ""), parking: String(item.parking || "") }));
     }
 
     function normalizeSchedules(rawSchedules) {
       const clean = {};
       if (!rawSchedules || typeof rawSchedules !== 'object') return clean;
       Object.keys(rawSchedules).forEach(dateKey => {
+        const trimmedKey = String(dateKey || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmedKey)) return;
         const val = rawSchedules[dateKey];
-        if (Array.isArray(val)) clean[dateKey] = val.filter(Boolean);
-        else if (val && typeof val === 'object') clean[dateKey] = Object.values(val).filter(Boolean);
+        const items = Array.isArray(val) ? val.filter(Boolean) : (val && typeof val === 'object' ? Object.values(val).filter(Boolean) : []);
+        if (items.length > 0) clean[trimmedKey] = items;
       });
       return clean;
     }
 
-    state.masterDB = normalizeMasterDB(state.masterDB);
+    let storedMaster = JSON.parse(localStorage.getItem('masterDB'));
+    let state = {
+      masterDB: normalizeMasterDB((storedMaster && storedMaster.length > 0) ? storedMaster : DEFAULT_MASTER),
+      schedules: normalizeSchedules(JSON.parse(localStorage.getItem('schedules')) || {}),
+      activeCleanerTab: 'FLORENCE'
+    };
+
+    localStorage.setItem('schedules', JSON.stringify(state.schedules));
 
     function toLocalISO(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -643,7 +645,13 @@
     }
 
     function sanitizeForFirebase(obj) {
-      return JSON.parse(JSON.stringify(obj));
+      const cleanMaster = normalizeMasterDB(obj.masterDB);
+      const cleanSchedules = normalizeSchedules(obj.schedules);
+      return JSON.parse(JSON.stringify({
+        masterDB: cleanMaster,
+        schedules: cleanSchedules,
+        updatedAt: obj.updatedAt || Date.now()
+      }));
     }
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -657,6 +665,7 @@
     }
 
     async function saveState(skipCloudPush = false) {
+      state.schedules = normalizeSchedules(state.schedules);
       localStorage.setItem('masterDB', JSON.stringify(state.masterDB));
       localStorage.setItem('schedules', JSON.stringify(state.schedules));
       updateMasterCount();
