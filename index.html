@@ -658,17 +658,17 @@
 
   <script>
     // =========================================================================
-    // 1. FIREBASE REALTIME DATABASE CONFIGURATION (Project: LKA Cadence)
+    // 1. FIREBASE REALTIME DATABASE CONFIGURATION (Project: emijrd-cleaning-management)
     // =========================================================================
-    // Paste your web app credentials from Firebase Console -> Project Settings
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCH4MC25CyKY_iiHUDNfxKH7p9CXB12vOA",
+      authDomain: "emijrd-cleaning-management.firebaseapp.com",
+      databaseURL: "https://emijrd-cleaning-management-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "emijrd-cleaning-management",
+      storageBucket: "emijrd-cleaning-management.firebasestorage.app",
+      messagingSenderId: "351162609340",
+      appId: "1:351162609340:web:9d8aaa9a66d8c7fd18eab9",
+      measurementId: "G-NQJW1SDN3W"
     };
 
     let rtdb = null;
@@ -696,13 +696,9 @@
     }
 
     try {
-      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        rtdb = firebase.database();
-        isFirebaseReady = true;
-      } else {
-        updateSyncStatus('error', 'Configure Firebase Keys');
-      }
+      firebase.initializeApp(firebaseConfig);
+      rtdb = firebase.database();
+      isFirebaseReady = true;
     } catch (err) {
       console.error("Firebase init failed:", err);
       updateSyncStatus('error', 'DB Offline (Local Only)');
@@ -743,7 +739,6 @@
       }));
     }
 
-    // Firebase strips empty arrays/objects, so normalize schedules when reading back
     function normalizeSchedules(rawSchedules) {
       const clean = {};
       if (!rawSchedules || typeof rawSchedules !== 'object') return clean;
@@ -789,7 +784,7 @@
           console.error("Firebase write error:", err);
           if (err.code === 'PERMISSION_DENIED') {
             updateSyncStatus('error', 'Rules Expired / Denied');
-            showToast("Permission Denied", "Check Firebase Realtime Database rules expiry.");
+            showToast("Permission Denied", "Set .read and .write to true in Firebase Rules.");
           } else {
             updateSyncStatus('error', 'Sync Failed');
           }
@@ -803,7 +798,6 @@
     function initRealtimeListener() {
       if (!isFirebaseReady || !rtdb) return;
 
-      // Monitor connection status
       rtdb.ref('.info/connected').on('value', (snap) => {
         if (snap.val() === true) {
           updateSyncStatus('connected', 'Cloud Synced');
@@ -812,11 +806,9 @@
         }
       });
 
-      // Listen for changes in Realtime Database
       rtdb.ref('cleanerScheduleManager').on('value', (snapshot) => {
         const remoteData = snapshot.val();
 
-        // If cloud node is completely empty on first launch, seed it from local state
         if (!remoteData) {
           saveState(false);
           return;
@@ -831,10 +823,8 @@
           }
           state.schedules = normalizeSchedules(remoteData.schedules);
 
-          // Mirror cloud copy into localStorage without re-triggering a cloud write
           saveState(true);
 
-          // Avoid wiping focus if user is actively typing in an input inside Daily or Master view
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
           const isEditingField = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
 
@@ -854,7 +844,7 @@
         console.error("Firebase read error:", err);
         if (err.code === 'PERMISSION_DENIED') {
           updateSyncStatus('error', 'Rules Expired / Denied');
-          showToast("Database Locked", "Update your Firebase rules timestamp in the console.");
+          showToast("Database Locked", "Update your Firebase Realtime Database rules to true.");
         } else {
           updateSyncStatus('error', 'Read Error');
         }
