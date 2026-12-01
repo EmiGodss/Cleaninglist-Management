@@ -89,12 +89,10 @@
           <div class="relative">
             <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-3.5 pr-11 py-2.5 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
             <button type="button" onclick="togglePasswordVisibility()" id="toggle-password-btn" aria-label="Show password" title="Show / Hide Password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-cyan-300 transition-colors">
-              <!-- Eye Open Icon -->
               <svg id="eye-open-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-              <!-- Eye Off Icon -->
               <svg id="eye-closed-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
                 <line x1="1" y1="1" x2="23" y2="23"/>
@@ -148,7 +146,7 @@
           <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="stepDailyDate(-1)" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">&larr; Prev</button>
-              <input type="text" id="daily-date-picker" onchange="renderDailyView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
+              <input type="text" id="daily-date-picker" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
               <button onclick="stepDailyDate(1)" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">Next &rarr;</button>
               <span id="daily-date-label" class="text-sm font-bold text-cyan-300 ml-1"></span>
             </div>
@@ -310,7 +308,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-300">Select Month:</span>
             <button onclick="stepFifteenMonth(-1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">&larr; Prev Month</button>
-            <input type="text" id="fifteen-month-picker" onchange="render15DayView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
+            <input type="text" id="fifteen-month-picker" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
             <button onclick="stepFifteenMonth(1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">Next Month &rarr;</button>
             <button onclick="sort15DayAlphabetical()" class="px-3 py-1.5 bg-slate-900 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 ml-1">Sort A-Z Month</button>
           </div>
@@ -455,7 +453,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Select Date:</label>
-            <input type="text" id="modal-date-picker" onchange="loadModalDateEntries()" class="w-full px-3 py-1.5 border border-slate-700 rounded-lg text-xs font-semibold bg-slate-950 text-white">
+            <input type="text" id="modal-date-picker" class="w-full px-3 py-1.5 border border-slate-700 rounded-lg text-xs font-semibold bg-slate-950 text-white">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Cleaner:</label>
@@ -499,7 +497,7 @@
       measurementId: "G-NQJW1SDN3W"
     };
 
-    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, listenerAttached = false;
+    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, saveWatchdog = null, listenerAttached = false;
 
     function updateSyncStatus(status, label) {
       const badge = document.getElementById('db-sync-badge'), dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
@@ -627,9 +625,22 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
+    function getPickerISO(inputId, fpInstance) {
+      if (fpInstance && fpInstance.selectedDates && fpInstance.selectedDates.length > 0) {
+        return toLocalISO(fpInstance.selectedDates[0]);
+      }
+      const el = document.getElementById(inputId);
+      if (el && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) return el.value;
+      return toLocalISO(new Date());
+    }
+
     function addDaysToISO(dateStr, daysToAdd) {
       const [y, m, d] = dateStr.split('-').map(Number);
       return toLocalISO(new Date(y, m - 1, d + daysToAdd));
+    }
+
+    function sanitizeForFirebase(obj) {
+      return JSON.parse(JSON.stringify(obj));
     }
 
     function saveState(skipCloudPush = false) {
@@ -638,12 +649,27 @@
       updateMasterCount();
       if (isFirebaseReady && rtdb && auth && auth.currentUser && !skipCloudPush && !isRemoteSyncing) {
         updateSyncStatus('syncing', 'Saving...');
-        rtdb.ref('cleanerScheduleManager').set({
+        clearTimeout(saveWatchdog);
+        saveWatchdog = setTimeout(() => {
+          updateSyncStatus('error', 'Sync Timeout - Saved Locally');
+        }, 6000);
+
+        const payload = sanitizeForFirebase({
           masterDB: state.masterDB,
           schedules: state.schedules,
-          updatedAt: firebase.database.ServerValue.TIMESTAMP
-        }).then(() => updateSyncStatus('connected', 'Cloud Synced'))
-          .catch(() => updateSyncStatus('error', 'Sync Failed'));
+          updatedAt: Date.now()
+        });
+
+        rtdb.ref('cleanerScheduleManager').set(payload)
+          .then(() => {
+            clearTimeout(saveWatchdog);
+            updateSyncStatus('connected', 'Cloud Synced');
+          })
+          .catch((err) => {
+            clearTimeout(saveWatchdog);
+            updateSyncStatus('error', 'Write Blocked');
+            showToast("Firebase Error", err.message || "Check Realtime Database write rules.");
+          });
       }
     }
 
@@ -652,7 +678,11 @@
       listenerAttached = true;
 
       rtdb.ref('.info/connected').on('value', (snap) => {
-        updateSyncStatus(snap.val() === true ? 'connected' : 'syncing', snap.val() === true ? 'Cloud Synced' : 'Reconnecting...');
+        if (snap.val() === true) {
+          updateSyncStatus('connected', 'Cloud Synced');
+        } else {
+          updateSyncStatus('syncing', 'Reconnecting...');
+        }
       });
 
       rtdb.ref('cleanerScheduleManager').on('value', (snapshot) => {
@@ -673,7 +703,10 @@
         } finally {
           isRemoteSyncing = false;
         }
-      }, () => updateSyncStatus('error', 'Permission Denied'));
+      }, (err) => {
+        updateSyncStatus('error', 'Permission Denied');
+        showToast("Read Error", err.message || "Firebase read denied.");
+      });
     }
 
     function showToast(title, message) {
@@ -723,8 +756,7 @@
     }
 
     function copyDailyCleanerSection(cleaner, type) {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const date = getPickerISO('daily-date-picker', dailyPicker);
       if (!date || !state.schedules[date]) return;
       const items = state.schedules[date].filter(i => i.cleaner === cleaner && i.type === type);
       let textToCopy = items.map(item => formatUnitText(item.raw || item.formatted || item.unit, item.type === 'CHECKIN').raw.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -747,21 +779,20 @@
     }
 
     function stepDailyDate(offset) {
-      const p = document.getElementById('daily-date-picker')._flatpickr; if (!p) return;
-      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
-      p.setDate(new Date(c.getFullYear(), c.getMonth(), c.getDate() + offset), true);
+      const iso = getPickerISO('daily-date-picker', dailyPicker);
+      const nextIso = addDaysToISO(iso, offset);
+      dailyPicker.setDate(nextIso, true);
     }
 
     function stepWeeklyDate(offset) {
-      const p = document.getElementById('weekly-picker')._flatpickr; if (!p) return;
-      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
-      p.setDate(new Date(c.getFullYear(), c.getMonth(), c.getDate() + (offset * 7)), true);
+      const iso = getPickerISO('weekly-picker', weeklyPicker);
+      const nextIso = addDaysToISO(iso, offset * 7);
+      weeklyPicker.setDate(nextIso, true);
     }
 
     function stepFifteenMonth(offset) {
-      const p = document.getElementById('fifteen-month-picker')._flatpickr; if (!p) return;
-      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
-      p.setDate(new Date(c.getFullYear(), c.getMonth() + offset, 1), true);
+      const c = fifteenMonthPicker.selectedDates.length > 0 ? fifteenMonthPicker.selectedDates[0] : new Date();
+      fifteenMonthPicker.setDate(new Date(c.getFullYear(), c.getMonth() + offset, 1), true);
     }
 
     function removeLinkedCheckout(checkInDate, checkInItem) {
@@ -793,8 +824,7 @@
     }
 
     function openManageModal() {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      modalPicker.setDate(p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : toLocalISO(new Date()), true);
+      modalPicker.setDate(getPickerISO('daily-date-picker', dailyPicker), true);
       document.getElementById('manage-modal').classList.remove('hidden');
       loadModalDateEntries();
     }
@@ -802,7 +832,7 @@
     function closeManageModal() { document.getElementById('manage-modal').classList.add('hidden'); }
 
     function loadModalDateEntries() {
-      const date = modalPicker.selectedDates.length > 0 ? toLocalISO(modalPicker.selectedDates[0]) : document.getElementById('modal-date-picker').value;
+      const date = getPickerISO('modal-date-picker', modalPicker);
       const cleaner = document.getElementById('modal-cleaner-select').value;
       const type = document.getElementById('modal-type-select').value;
       const container = document.getElementById('modal-entries-list');
@@ -819,7 +849,7 @@
     }
 
     function addModalEntry() {
-      const date = modalPicker.selectedDates.length > 0 ? toLocalISO(modalPicker.selectedDates[0]) : document.getElementById('modal-date-picker').value;
+      const date = getPickerISO('modal-date-picker', modalPicker);
       const cleaner = document.getElementById('modal-cleaner-select').value;
       const type = document.getElementById('modal-type-select').value;
       const val = document.getElementById('modal-add-input').value.trim();
@@ -830,9 +860,9 @@
       const newEntry = { id: Date.now() + Math.random(), raw: parsed.raw, unit: unitOnly, formatted: parsed.formatted, cleaner, type, checked: false, lastCode: '', newCode: '', notes: '' };
       state.schedules[date].push(newEntry);
       if (type === 'CHECKIN' && parsed.nights > 0) createLinkedCheckout(date, newEntry, parsed.nights);
-      saveState();
       document.getElementById('modal-add-input').value = '';
       loadModalDateEntries(); renderWeeklyView(); render15DayView(); renderDailyView();
+      saveState();
     }
 
     function editModalItem(date, id) {
@@ -844,7 +874,8 @@
       const parsed = formatUnitText(val, item.type === 'CHECKIN');
       item.raw = parsed.raw; item.unit = parsed.raw.split(' ')[0]; item.formatted = parsed.formatted;
       if (item.type === 'CHECKIN' && parsed.nights > 0) createLinkedCheckout(date, item, parsed.nights);
-      saveState(); loadModalDateEntries(); renderWeeklyView(); render15DayView(); renderDailyView();
+      loadModalDateEntries(); renderWeeklyView(); render15DayView(); renderDailyView();
+      saveState();
     }
 
     function switch15Cleaner(cleaner) {
@@ -855,28 +886,26 @@
     }
 
     function sort15DayAlphabetical() {
-      const monthVal = document.getElementById('fifteen-month-picker').value;
-      if (!monthVal) return;
+      const monthVal = document.getElementById('fifteen-month-picker').value || toLocalISO(new Date()).slice(0, 7);
       const [year, month] = monthVal.split('-');
       const totalDays = new Date(year, month, 0).getDate();
       for (let d = 1; d <= totalDays; d++) {
         const ds = `${year}-${month}-${String(d).padStart(2, '0')}`;
         if (state.schedules[ds]) state.schedules[ds].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
       }
-      saveState(); render15DayView(); showToast("Sorted", "15-Day view sorted A-Z.");
+      render15DayView(); saveState(); showToast("Sorted", "15-Day view sorted A-Z.");
     }
 
     function sortWeeklyAlphabetical() {
-      const anchor = document.getElementById('weekly-picker').value || toLocalISO(new Date());
+      const anchor = getPickerISO('weekly-picker', weeklyPicker);
       getWeekDates(anchor).forEach(ds => {
         if (state.schedules[ds]) state.schedules[ds].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
       });
-      saveState(); renderWeeklyView(); showToast("Sorted", "Weekly view sorted A-Z.");
+      renderWeeklyView(); saveState(); showToast("Sorted", "Weekly view sorted A-Z.");
     }
 
     function render15DayView() {
-      const monthVal = document.getElementById('fifteen-month-picker').value;
-      if (!monthVal) return;
+      const monthVal = document.getElementById('fifteen-month-picker').value || toLocalISO(new Date()).slice(0, 7);
       const [year, month] = monthVal.split('-');
       const monthName = new Date(year, month - 1).toLocaleString('en-US', { month: 'long' }).toUpperCase();
       const totalDays = new Date(year, month, 0).getDate();
@@ -993,13 +1022,13 @@
       const code = codeInput.value.trim().toUpperCase();
       if (!code || state.masterDB.some(m => m.code === code)) return;
       state.masterDB.push({ code, cleaner: document.getElementById('new-unit-cleaner').value, address: "", bedrooms: "", parking: "" });
-      saveState(); codeInput.value = ''; renderMasterDB();
+      codeInput.value = ''; renderMasterDB(); saveState();
     }
 
-    function deleteMasterUnit(idx) { state.masterDB.splice(idx, 1); saveState(); renderMasterDB(); }
+    function deleteMasterUnit(idx) { state.masterDB.splice(idx, 1); renderMasterDB(); saveState(); }
 
     function clearMasterDB() {
-      if (confirm("Clear the entire Master Database?")) { state.masterDB = []; saveState(); renderMasterDB(); }
+      if (confirm("Clear the entire Master Database?")) { state.masterDB = []; renderMasterDB(); saveState(); }
     }
 
     function formatUnitText(rawStr, isCheckIn = false) {
@@ -1030,10 +1059,11 @@
     }
 
     function processInputLines(date, text, selectedType) {
-      if (!date || !text.trim()) return;
+      if (!date || !text.trim()) return 0;
       if (!state.schedules[date]) state.schedules[date] = [];
       let autoCheckoutCount = 0;
-      text.split('\n').filter(l => l.trim() !== '').forEach(line => {
+      const lines = text.split('\n').filter(l => l.trim() !== '');
+      lines.forEach(line => {
         let actualType = selectedType;
         if (selectedType === 'BOTH') {
           let parts = line.trim().split(/\s+/), hasNum = false;
@@ -1049,26 +1079,31 @@
         state.schedules[date].push(newEntry);
         if (actualType === 'CHECKIN' && parsed.nights > 0) { createLinkedCheckout(date, newEntry, parsed.nights); autoCheckoutCount++; }
       });
-      saveState();
       if (autoCheckoutCount > 0) showToast("Auto-Scheduled", `Added ${autoCheckoutCount} automatic check-out(s).`);
+      return lines.length;
     }
 
     function processDailyInput() {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
-      const text = document.getElementById('daily-input').value;
-      if (!date || !text.trim()) return;
+      const date = getPickerISO('daily-date-picker', dailyPicker);
+      const inputEl = document.getElementById('daily-input');
+      const text = inputEl.value;
+      if (!text.trim()) {
+        showToast("Empty Input", "Please enter at least one unit code first.");
+        return;
+      }
       processInputLines(date, text, document.getElementById('daily-entry-type').value);
-      document.getElementById('daily-input').value = '';
-      renderDailyView(); renderWeeklyView(); render15DayView();
+      inputEl.value = '';
+      renderDailyView();
+      renderWeeklyView();
+      render15DayView();
+      saveState();
     }
 
     function sortDailyAlphabetical() {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const date = getPickerISO('daily-date-picker', dailyPicker);
       if (!date || !state.schedules[date]) return;
       state.schedules[date].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
-      saveState(); renderDailyView();
+      renderDailyView(); saveState();
     }
 
     function deleteScheduleItem(date, id) {
@@ -1076,7 +1111,7 @@
       const target = state.schedules[date].find(i => i.id === id);
       if (target && target.type === 'CHECKIN') removeLinkedCheckout(date, target);
       state.schedules[date] = state.schedules[date].filter(i => i.id !== id);
-      saveState(); renderDailyView(); renderWeeklyView(); render15DayView();
+      renderDailyView(); renderWeeklyView(); render15DayView(); saveState();
     }
 
     function toggleCheckStatus(date, id, checkbox) {
@@ -1084,9 +1119,9 @@
       const item = state.schedules[date].find(i => i.id === id);
       if (item) {
         item.checked = checkbox.checked;
-        saveState();
         const row = checkbox.closest('.unit-row-container');
         if (row) row.classList.toggle('opacity-40', checkbox.checked);
+        saveState();
       }
     }
 
@@ -1104,16 +1139,15 @@
       const item = state.schedules[date].find(i => i.id === id);
       if (item) {
         if (type === 'checkout') item.lastCode = ''; else item.newCode = '';
-        item.notes = ''; saveState(); renderDailyView();
+        item.notes = ''; renderDailyView(); saveState();
       }
     }
 
     function uncheckAllForCleaner(cleaner) {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const date = getPickerISO('daily-date-picker', dailyPicker);
       if (!date || !state.schedules[date]) return;
       state.schedules[date].forEach(i => { if (i.cleaner === cleaner) i.checked = false; });
-      saveState(); renderDailyView();
+      renderDailyView(); saveState();
     }
 
     function extractInspectionNote(notesStr) {
@@ -1152,17 +1186,16 @@
     }
 
     function copyDailyInspections() {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const date = getPickerISO('daily-date-picker', dailyPicker);
       const entries = getDailyInspectionEntries(date);
       if (entries.length === 0) return;
       navigator.clipboard.writeText(entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n')).then(() => showToast("Copied", "Inspections copied."));
     }
 
     function renderDailyView() {
-      const p = document.getElementById('daily-date-picker')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
-      if (p && p.selectedDates.length > 0) document.getElementById('daily-date-label').innerText = p.selectedDates[0].toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      const date = getPickerISO('daily-date-picker', dailyPicker);
+      const [y, m, d] = date.split('-').map(Number);
+      document.getElementById('daily-date-label').innerText = new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
       const fCheckout = document.getElementById('daily-florence-checkout'), fCheckin = document.getElementById('daily-florence-checkin'), yCheckout = document.getElementById('daily-yang-checkout'), yCheckin = document.getElementById('daily-yang-checkin');
       [fCheckout, fCheckin, yCheckout, yCheckin].forEach(el => el.innerHTML = '');
       let counts = { fOut: 0, fIn: 0, yOut: 0, yIn: 0 };
@@ -1202,13 +1235,16 @@
     }
 
     function processWeeklyInput() {
-      const p = document.getElementById('weekly-target-date')._flatpickr;
-      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('weekly-target-date').value;
-      const text = document.getElementById('weekly-input').value;
-      if (!date || !text.trim()) return;
+      const date = getPickerISO('weekly-target-date', weeklyTargetPicker);
+      const inputEl = document.getElementById('weekly-input');
+      const text = inputEl.value;
+      if (!text.trim()) {
+        showToast("Empty Input", "Please enter at least one unit code first.");
+        return;
+      }
       processInputLines(date, text, document.getElementById('weekly-entry-type').value);
-      document.getElementById('weekly-input').value = '';
-      renderWeeklyView(); render15DayView(); renderDailyView();
+      inputEl.value = '';
+      renderWeeklyView(); render15DayView(); renderDailyView(); saveState();
     }
 
     function switchCleanerTab(cleaner) {
@@ -1228,7 +1264,7 @@
     }
 
     function renderWeeklyView() {
-      const anchor = document.getElementById('weekly-picker').value || toLocalISO(new Date());
+      const anchor = getPickerISO('weekly-picker', weeklyPicker);
       const weekDates = getWeekDates(anchor);
       const rangeLabel = document.getElementById('weekly-range-label');
       if (rangeLabel) {
