@@ -48,6 +48,36 @@
     .flatpickr-months { background: #070b14 !important; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
     .flatpickr-current-month, .flatpickr-weekday { color: #f8fafc !important; font-weight: 700 !important; }
     .flatpickr-input { background-color: #070b14 !important; color: #ffffff !important; font-family: 'Inter', sans-serif !important; }
+
+    /* Unit Code Autocomplete Popup */
+    .unit-suggest-box {
+      position: fixed;
+      z-index: 9999;
+      background: #0d1424;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.85);
+      border-radius: 0.75rem;
+      max-height: 210px;
+      overflow-y: auto;
+      min-width: 170px;
+      padding: 4px;
+    }
+    .unit-suggest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 0.5rem;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .unit-suggest-item:hover,
+    .unit-suggest-item.active {
+      background: rgba(34, 211, 238, 0.16);
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -1365,6 +1395,156 @@
     const weeklyTargetPicker = flatpickr("#weekly-target-date", { ...dateFormatConfig });
     const modalPicker = flatpickr("#modal-date-picker", { ...dateFormatConfig, onChange: () => loadModalDateEntries() });
     const fifteenMonthPicker = flatpickr("#fifteen-month-picker", { altInput: true, altFormat: "F Y", dateFormat: "Y-m", defaultDate: "today", theme: "dark", allowInput: false, clickOpens: false, onReady: (_, __, inst) => attachExplicitClickOpen(inst), onChange: () => render15DayView() });
+
+    // --- UNIT CODE LIVE AUTOCOMPLETE ---
+    (function initUnitAutocomplete() {
+      const box = document.createElement('div');
+      box.id = 'unit-suggest-box';
+      box.className = 'unit-suggest-box custom-scrollbar hidden';
+      document.body.appendChild(box);
+
+      let activeInput = null;
+      let matches = [];
+      let selectedIndex = 0;
+
+      function hideBox() {
+        box.classList.add('hidden');
+        matches = [];
+        selectedIndex = 0;
+      }
+
+      // Extracts the active unit prefix at the cursor (only if typing the first token on a line)
+      function getCurrentUnitToken(el) {
+        const pos = el.selectionStart || 0;
+        const textBefore = el.value.slice(0, pos);
+        const lineStart = textBefore.lastIndexOf('\n') + 1;
+        const currentLineBeforeCursor = textBefore.slice(lineStart);
+
+        // If user already typed a space after the unit code (entering nights/tags), stop suggesting
+        if (/\s/.test(currentLineBeforeCursor.trimStart())) return null;
+
+        const leadingSpaces = currentLineBeforeCursor.match(/^\s*/)[0].length;
+        const token = currentLineBeforeCursor.slice(leadingSpaces);
+        if (!token) return null;
+
+        // Find end of this first token on the line so we don't overwrite nights/tags after it
+        const fullLineEnd = el.value.indexOf('\n', pos);
+        const lineRest = el.value.slice(pos, fullLineEnd === -1 ? el.value.length : fullLineEnd);
+        const nextSpaceOffset = lineRest.search(/\s/);
+        const tokenEnd = nextSpaceOffset === -1 ? (pos + lineRest.length) : (pos + nextSpaceOffset);
+
+        return {
+          query: token.toUpperCase(),
+          start: lineStart + leadingSpaces,
+          end: tokenEnd
+        };
+      }
+
+      function applySuggestion(code) {
+        if (!activeInput) return;
+        const tokenInfo = getCurrentUnitToken(activeInput);
+        if (!tokenInfo) return;
+
+        const before = activeInput.value.slice(0, tokenInfo.start);
+        const after = activeInput.value.slice(tokenInfo.end);
+        // Add a trailing space only if there isn't already one
+        const spacer = after.startsWith(' ') ? '' : ' ';
+        activeInput.value = before + code + spacer + after;
+
+        const newCursorPos = tokenInfo.start + code.length + spacer.length;
+        activeInput.focus();
+        activeInput.setSelectionRange(newCursorPos, newCursorPos);
+        hideBox();
+      }
+
+      function renderSuggestions() {
+        if (!matches.length || !activeInput) {
+          hideBox();
+          return;
+        }
+
+        box.innerHTML = '';
+        matches.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = `unit-suggest-item ${idx === selectedIndex ? 'active' : ''}`;
+          const colorClass = item.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang';
+          const badgeText = item.cleaner === 'FLORENCE' ? 'FLO' : 'YANG';
+          const badgeClass = item.cleaner === 'FLORENCE'
+            ? 'text-[9px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800/60'
+            : 'text-[9px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800/60';
+
+          row.innerHTML = `<span class="${colorClass}">${item.code}</span><span class="${badgeClass}">${badgeText}</span>`;
+          row.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // Prevent input blur before selection
+            applySuggestion(item.code);
+          });
+          box.appendChild(row);
+        });
+
+        const rect = activeInput.getBoundingClientRect();
+        box.style.left = `${Math.min(rect.left, window.innerWidth - 200)}px`;
+        box.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 220)}px`;
+        box.classList.remove('hidden');
+      }
+
+      function handleInput(e) {
+        activeInput = e.target;
+        const tokenInfo = getCurrentUnitToken(activeInput);
+        if (!tokenInfo) {
+          hideBox();
+          return;
+        }
+
+        // Prioritize prefix matches first, then partial matches
+        const prefixMatches = [];
+        const partialMatches = [];
+        state.masterDB.forEach(item => {
+          const codeUpper = (item.code || '').toUpperCase();
+          if (codeUpper.startsWith(tokenInfo.query)) prefixMatches.push(item);
+          else if (codeUpper.includes(tokenInfo.query)) partialMatches.push(item);
+        });
+
+        matches = [...prefixMatches, ...partialMatches].slice(0, 12);
+        selectedIndex = 0;
+        renderSuggestions();
+      }
+
+      function handleKeyDown(e) {
+        if (box.classList.contains('hidden') || !matches.length) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % matches.length;
+          renderSuggestions();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + matches.length) % matches.length;
+          renderSuggestions();
+        } else if (e.key === 'Tab' || (e.key === 'Enter' && matches.length > 0)) {
+          // Only intercept Enter if the typed text doesn't already exactly match the selected unit
+          const tokenInfo = getCurrentUnitToken(e.target);
+          if (tokenInfo && tokenInfo.query !== matches[selectedIndex].code.toUpperCase()) {
+            e.preventDefault();
+            applySuggestion(matches[selectedIndex].code);
+          } else {
+            hideBox();
+          }
+        } else if (e.key === 'Escape') {
+          hideBox();
+        }
+      }
+
+      // Attach to all schedule unit entry fields
+      ['daily-input', 'weekly-input', 'modal-add-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('autocomplete', 'off');
+        el.addEventListener('input', handleInput);
+        el.addEventListener('click', handleInput);
+        el.addEventListener('keydown', handleKeyDown);
+        el.addEventListener('blur', () => setTimeout(hideBox, 150));
+      });
+    })();
 
     updateMasterCount(); renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
   </script>
