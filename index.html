@@ -497,7 +497,7 @@
       measurementId: "G-NQJW1SDN3W"
     };
 
-    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, saveWatchdog = null, listenerAttached = false;
+    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, listenerAttached = false;
 
     function updateSyncStatus(status, label) {
       const badge = document.getElementById('db-sync-badge'), dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
@@ -649,10 +649,7 @@
       updateMasterCount();
       if (isFirebaseReady && rtdb && auth && auth.currentUser && !skipCloudPush && !isRemoteSyncing) {
         updateSyncStatus('syncing', 'Saving...');
-        clearTimeout(saveWatchdog);
-        saveWatchdog = setTimeout(() => {
-          updateSyncStatus('error', 'Sync Timeout - Saved Locally');
-        }, 6000);
+        rtdb.goOnline();
 
         const payload = sanitizeForFirebase({
           masterDB: state.masterDB,
@@ -662,13 +659,11 @@
 
         rtdb.ref('cleanerScheduleManager').set(payload)
           .then(() => {
-            clearTimeout(saveWatchdog);
             updateSyncStatus('connected', 'Cloud Synced');
           })
           .catch((err) => {
-            clearTimeout(saveWatchdog);
-            updateSyncStatus('error', 'Write Blocked');
-            showToast("Firebase Error", err.message || "Check Realtime Database write rules.");
+            updateSyncStatus('error', 'Sync Error: ' + (err.code || 'Blocked'));
+            showToast("Firebase Error", err.message || "Check Realtime Database rules.");
           });
       }
     }
@@ -676,6 +671,7 @@
     function initRealtimeListener() {
       if (!isFirebaseReady || !rtdb || listenerAttached) return;
       listenerAttached = true;
+      rtdb.goOnline();
 
       rtdb.ref('.info/connected').on('value', (snap) => {
         if (snap.val() === true) {
@@ -704,7 +700,7 @@
           isRemoteSyncing = false;
         }
       }, (err) => {
-        updateSyncStatus('error', 'Permission Denied');
+        updateSyncStatus('error', 'Read Error: ' + (err.code || 'Denied'));
         showToast("Read Error", err.message || "Firebase read denied.");
       });
     }
