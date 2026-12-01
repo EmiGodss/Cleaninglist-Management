@@ -11,7 +11,6 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; background-color: #070b14; color: #e2e8f0; min-height: 100vh; scroll-behavior: smooth; }
@@ -123,6 +122,7 @@
                 <span id="db-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                 <span id="db-sync-text">Connecting DB...</span>
               </span>
+              <button onclick="pullFromCloud(true)" title="Sync Now" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition-all">Sync Now</button>
             </div>
             <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">Cleaner Schedule Manager</h1>
           </div>
@@ -497,7 +497,9 @@
       measurementId: "G-NQJW1SDN3W"
     };
 
-    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, listenerAttached = false;
+    const RTDB_REST_URL = `${firebaseConfig.databaseURL}/cleanerScheduleManager.json`;
+
+    let auth = null, isFirebaseReady = false, fieldSyncTimer = null, pollInterval = null, lastKnownUpdatedAt = 0, isSavingNow = false;
 
     function updateSyncStatus(status, label) {
       const badge = document.getElementById('db-sync-badge'), dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
@@ -517,11 +519,10 @@
 
     try {
       firebase.initializeApp(firebaseConfig);
-      rtdb = firebase.database();
       auth = firebase.auth();
       isFirebaseReady = true;
     } catch (err) {
-      updateSyncStatus('error', 'DB Offline');
+      updateSyncStatus('error', 'Auth Offline');
     }
 
     function togglePasswordVisibility() {
@@ -562,6 +563,7 @@
     }
 
     function handleLogout() {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
       if (auth) auth.signOut();
     }
 
@@ -573,8 +575,9 @@
           gate.classList.add('hidden');
           shell.classList.remove('hidden');
           shell.classList.add('flex');
-          initRealtimeListener();
+          startHttpSyncLoop();
         } else {
+          if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
           shell.classList.add('hidden');
           shell.classList.remove('flex');
           gate.classList.remove('hidden');
@@ -643,67 +646,112 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
-    function saveState(skipCloudPush = false) {
-      localStorage.setItem('masterDB', JSON.stringify(state.masterDB));
-      localStorage.setItem('schedules', JSON.stringify(state.schedules));
-      updateMasterCount();
-      if (isFirebaseReady && rtdb && auth && auth.currentUser && !skipCloudPush && !isRemoteSyncing) {
-        updateSyncStatus('syncing', 'Saving...');
-        rtdb.goOnline();
-
-        const payload = sanitizeForFirebase({
-          masterDB: state.masterDB,
-          schedules: state.schedules,
-          updatedAt: Date.now()
-        });
-
-        rtdb.ref('cleanerScheduleManager').set(payload)
-          .then(() => {
-            updateSyncStatus('connected', 'Cloud Synced');
-          })
-          .catch((err) => {
-            updateSyncStatus('error', 'Sync Error: ' + (err.code || 'Blocked'));
-            showToast("Firebase Error", err.message || "Check Realtime Database rules.");
-          });
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    function initRealtimeListener() {
-      if (!isFirebaseReady || !rtdb || listenerAttached) return;
-      listenerAttached = true;
-      rtdb.goOnline();
+    async function saveState(skipCloudPush = false) {
+      localStorage.setItem('masterDB', JSON.stringify(state.masterDB));
+      localStorage.setItem('schedules', JSON.stringify(state.schedules));
+      updateMasterCount();
 
-      rtdb.ref('.info/connected').on('value', (snap) => {
-        if (snap.val() === true) {
-          updateSyncStatus('connected', 'Cloud Synced');
-        } else {
-          updateSyncStatus('syncing', 'Reconnecting...');
+      if (!isFirebaseReady || !auth || !auth.currentUser || skipCloudPush) return;
+
+      isSavingNow = true;
+      updateSyncStatus('syncing', 'Saving...');
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const now = Date.now();
+        const payload = sanitizeForFirebase({
+          masterDB: state.masterDB,
+          schedules: state.schedules,
+          updatedAt: now
+        });
+
+        const res = await fetchWithTimeout(`${RTDB_REST_URL}?auth=${encodeURIComponent(token)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || `HTTP ${res.status}`);
         }
-      });
 
-      rtdb.ref('cleanerScheduleManager').on('value', (snapshot) => {
-        const remoteData = snapshot.val();
-        if (!remoteData) { saveState(false); return; }
-        isRemoteSyncing = true;
-        try {
+        lastKnownUpdatedAt = now;
+        updateSyncStatus('connected', 'Cloud Synced');
+      } catch (err) {
+        const msg = err.name === 'AbortError' ? 'Network Timeout' : (err.message || 'Write Failed');
+        updateSyncStatus('error', `Sync Error: ${msg}`);
+        showToast("Cloud Sync Error", msg);
+      } finally {
+        isSavingNow = false;
+      }
+    }
+
+    async function pullFromCloud(forceNotify = false) {
+      if (!isFirebaseReady || !auth || !auth.currentUser || isSavingNow) return;
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetchWithTimeout(`${RTDB_REST_URL}?auth=${encodeURIComponent(token)}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || `HTTP ${res.status}`);
+        }
+
+        const remoteData = await res.json();
+        if (!remoteData) {
+          await saveState(false);
+          return;
+        }
+
+        const remoteTs = remoteData.updatedAt || 0;
+        if (forceNotify || remoteTs > lastKnownUpdatedAt) {
+          lastKnownUpdatedAt = remoteTs;
           if (remoteData.masterDB) {
             state.masterDB = normalizeMasterDB(Array.isArray(remoteData.masterDB) ? remoteData.masterDB : Object.values(remoteData.masterDB));
           }
           state.schedules = normalizeSchedules(remoteData.schedules);
-          saveState(true);
+          localStorage.setItem('masterDB', JSON.stringify(state.masterDB));
+          localStorage.setItem('schedules', JSON.stringify(state.schedules));
+          updateMasterCount();
+
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
           if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
             renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
             if (!document.getElementById('manage-modal').classList.contains('hidden')) loadModalDateEntries();
           }
-        } finally {
-          isRemoteSyncing = false;
+          if (forceNotify) showToast("Synced", "Latest schedule loaded from cloud.");
         }
-      }, (err) => {
-        updateSyncStatus('error', 'Read Error: ' + (err.code || 'Denied'));
-        showToast("Read Error", err.message || "Firebase read denied.");
-      });
+        updateSyncStatus('connected', 'Cloud Synced');
+      } catch (err) {
+        const msg = err.name === 'AbortError' ? 'Network Timeout' : (err.message || 'Read Failed');
+        updateSyncStatus('error', `Read Error: ${msg}`);
+      }
     }
+
+    function startHttpSyncLoop() {
+      pullFromCloud(false);
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => pullFromCloud(false), 6000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && auth && auth.currentUser) {
+        pullFromCloud(false);
+      }
+    });
 
     function showToast(title, message) {
       const toast = document.getElementById('notification-toast');
@@ -974,7 +1022,7 @@
 
     function updateMasterField(code, field, value) {
       const match = state.masterDB.find(m => m.code === code);
-      if (match) { match[field] = value; clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 350); }
+      if (match) { match[field] = value; clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 400); }
     }
 
     function checkNoneStyle(input) {
@@ -1126,7 +1174,7 @@
       const item = state.schedules[date].find(i => i.id === id);
       if (item) {
         item[field] = value; renderDailyInspections(date);
-        clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 350);
+        clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 400);
       }
     }
 
