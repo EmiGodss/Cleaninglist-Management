@@ -709,7 +709,8 @@
       if (!isFirebaseReady || !auth || !auth.currentUser || isSavingNow) return;
       try {
         const token = await auth.currentUser.getIdToken();
-        const res = await fetchWithTimeout(`${RTDB_REST_URL}?auth=${encodeURIComponent(token)}`, {
+        const cacheBuster = Date.now();
+        const res = await fetchWithTimeout(`${RTDB_REST_URL}?auth=${encodeURIComponent(token)}&_ts=${cacheBuster}`, {
           method: 'GET',
           cache: 'no-store'
         });
@@ -736,8 +737,9 @@
           localStorage.setItem('schedules', JSON.stringify(state.schedules));
           updateMasterCount();
 
-          const activeTag = document.activeElement ? document.activeElement.tagName : '';
-          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+          const activeEl = document.activeElement;
+          const isTypingInList = activeEl && (activeEl.closest('#view-daily') || activeEl.closest('#view-master')) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA') && activeEl.id !== 'daily-date-picker' && activeEl.id !== 'daily-input';
+          if (!isTypingInList) {
             renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
             if (!document.getElementById('manage-modal').classList.contains('hidden')) loadModalDateEntries();
           }
@@ -753,7 +755,7 @@
     function startHttpSyncLoop() {
       pullFromCloud(false);
       if (pollInterval) clearInterval(pollInterval);
-      pollInterval = setInterval(() => pullFromCloud(false), 6000);
+      pollInterval = setInterval(() => pullFromCloud(false), 3000);
     }
 
     document.addEventListener('visibilitychange', () => {
