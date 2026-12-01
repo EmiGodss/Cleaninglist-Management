@@ -616,22 +616,29 @@
     }
 
     const DEFAULT_MASTER = [
-      { code: "AU6514", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "VP1601S", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "MN904", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "SK5013", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "VT3102", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "LV2109N", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "AS204", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "BB1109W", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "SL1503S", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "UW3613", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
-      { code: "WP1708D", cleaner: "YANG", address: "", bedrooms: "", parking: "" }
+      { code: "AU6514", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "VP1601S", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "MN904", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "SK5013", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "VT3102", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "LV2109N", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "AS204", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "BB1109W", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "SL1503S", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "UW3613", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "", accessCode: "" },
+      { code: "WP1708D", cleaner: "YANG", address: "", bedrooms: "", parking: "", accessCode: "" }
     ];
 
     function normalizeMasterDB(list) {
       if (!Array.isArray(list)) return [];
-      return list.map(item => ({ code: String(item.code || ""), cleaner: String(item.cleaner || "FLORENCE"), address: String(item.address || ""), bedrooms: String(item.bedrooms || ""), parking: String(item.parking || "") }));
+      return list.map(item => ({
+        code: String(item.code || ""),
+        cleaner: String(item.cleaner || "FLORENCE"),
+        address: String(item.address || ""),
+        bedrooms: String(item.bedrooms || ""),
+        parking: String(item.parking || ""),
+        accessCode: String(item.accessCode || "").slice(0, 15)
+      }));
     }
 
     function normalizeSchedules(rawSchedules) {
@@ -1061,9 +1068,43 @@
       fillGrid('yang-grid-1b', 16, totalDays, 'YANG');
     }
 
+    function applyPermanentCodeToExistingDaily(unitCode, newAccessCode) {
+      const upperUnit = String(unitCode || '').toUpperCase();
+      const cleanCode = String(newAccessCode || '').trim().slice(0, 15);
+      if (!upperUnit || !cleanCode) return false;
+
+      let updatedAny = false;
+      Object.keys(state.schedules).forEach(dateKey => {
+        (state.schedules[dateKey] || []).forEach(entry => {
+          if ((entry.unit || '').toUpperCase() === upperUnit) {
+            if (entry.type === 'CHECKOUT' && !(entry.lastCode || '').trim()) {
+              entry.lastCode = cleanCode;
+              updatedAny = true;
+            } else if (entry.type === 'CHECKIN' && !(entry.newCode || '').trim()) {
+              entry.newCode = cleanCode;
+              updatedAny = true;
+            }
+          }
+        });
+      });
+      return updatedAny;
+    }
+
     function updateMasterField(code, field, value) {
       const match = state.masterDB.find(m => m.code === code);
-      if (match) { match[field] = value; clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 400); }
+      if (match) {
+        if (field === 'accessCode') {
+          const trimmedVal = String(value || '').slice(0, 15);
+          match.accessCode = trimmedVal;
+          if (applyPermanentCodeToExistingDaily(code, trimmedVal)) {
+            renderDailyView();
+          }
+        } else {
+          match[field] = value;
+        }
+        clearTimeout(fieldSyncTimer);
+        fieldSyncTimer = setTimeout(() => saveState(), 400);
+      }
     }
 
     function checkNoneStyle(input) {
@@ -1091,9 +1132,10 @@
           </div>
           <div class="space-y-1.5 text-xs">
             <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Full Address:</label><input type="text" value="${item.address || ''}" oninput="updateMasterField('${item.code}', 'address', this.value)" placeholder="Enter full address..." class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium"></div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Bedrooms:</label><input type="text" value="${item.bedrooms || ''}" oninput="updateMasterField('${item.code}', 'bedrooms', this.value); checkNoneStyle(this);" placeholder="e.g. 2 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.bedrooms || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
-              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Parking:</label><input type="text" value="${item.parking || ''}" oninput="updateMasterField('${item.code}', 'parking', this.value); checkNoneStyle(this);" placeholder="e.g. Slot 4 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.parking || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Bedrooms:</label><input type="text" value="${item.bedrooms || ''}" oninput="updateMasterField('${item.code}', 'bedrooms', this.value); checkNoneStyle(this);" placeholder="e.g. 2 or NONE" class="w-full px-2 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.bedrooms || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
+              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Parking:</label><input type="text" value="${item.parking || ''}" oninput="updateMasterField('${item.code}', 'parking', this.value); checkNoneStyle(this);" placeholder="Slot / NONE" class="w-full px-2 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.parking || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
+              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Code:</label><input type="text" maxlength="15" value="${item.accessCode || ''}" oninput="updateMasterField('${item.code}', 'accessCode', this.value)" placeholder="e.g. KEYNEST" class="w-full px-2 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-cyan-300 font-mono text-xs font-bold"></div>
             </div>
           </div>`;
         if (item.cleaner === 'FLORENCE') floFrag.appendChild(li); else yangFrag.appendChild(li);
@@ -1106,7 +1148,7 @@
       const codeInput = document.getElementById('new-unit-code');
       const code = codeInput.value.trim().toUpperCase();
       if (!code || state.masterDB.some(m => m.code === code)) return;
-      state.masterDB.push({ code, cleaner: document.getElementById('new-unit-cleaner').value, address: "", bedrooms: "", parking: "" });
+      state.masterDB.push({ code, cleaner: document.getElementById('new-unit-cleaner').value, address: "", bedrooms: "", parking: "", accessCode: "" });
       codeInput.value = ''; renderMasterDB(); saveState();
     }
 
@@ -1143,7 +1185,12 @@
       return match ? match.cleaner : 'FLORENCE';
     }
 
-    function processInputLines(date, text, selectedType) {
+    function getDefaultCodeForUnit(unitCode) {
+      const match = state.masterDB.find(m => m.code.toUpperCase() === (unitCode || '').toUpperCase());
+      return match && match.accessCode ? match.accessCode.trim().slice(0, 15) : '';
+    }
+
+    function processInputLines(date, text, selectedType, isDailyEntry = false) {
       if (!date || !text.trim()) return 0;
       if (!state.schedules[date]) state.schedules[date] = [];
       let autoCheckoutCount = 0;
@@ -1160,7 +1207,19 @@
         }
         const parsed = formatUnitText(line, actualType === 'CHECKIN');
         const unitOnly = parsed.raw.split(' ')[0];
-        const newEntry = { id: Date.now() + Math.random(), raw: parsed.raw, unit: unitOnly, formatted: parsed.formatted, cleaner: getCleanerForUnit(unitOnly), type: actualType, checked: false, lastCode: '', newCode: '', notes: '' };
+        const presetCode = isDailyEntry ? getDefaultCodeForUnit(unitOnly) : '';
+        const newEntry = {
+          id: Date.now() + Math.random(),
+          raw: parsed.raw,
+          unit: unitOnly,
+          formatted: parsed.formatted,
+          cleaner: getCleanerForUnit(unitOnly),
+          type: actualType,
+          checked: false,
+          lastCode: actualType === 'CHECKOUT' ? presetCode : '',
+          newCode: actualType === 'CHECKIN' ? presetCode : '',
+          notes: ''
+        };
         state.schedules[date].push(newEntry);
         if (actualType === 'CHECKIN' && parsed.nights > 0) { createLinkedCheckout(date, newEntry, parsed.nights); autoCheckoutCount++; }
       });
@@ -1176,7 +1235,7 @@
         showToast("Empty Input", "Please enter at least one unit code first.");
         return;
       }
-      processInputLines(date, text, document.getElementById('daily-entry-type').value);
+      processInputLines(date, text, document.getElementById('daily-entry-type').value, true);
       inputEl.value = '';
       renderDailyView();
       renderWeeklyView();
@@ -1292,7 +1351,7 @@
         const div = document.createElement('div');
         div.className = `unit-row-container daily-unit-container glass-card px-2 py-1 rounded-lg border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 my-1 ${isChecked ? 'opacity-40 line-through bg-slate-950/50' : ''}`;
         const codeField = item.type === 'CHECKOUT' ? 'lastCode' : 'newCode';
-        const codeVal = item.type === 'CHECKOUT' ? (item.lastCode || '') : (item.newCode || '');
+        const codeVal = (item.type === 'CHECKOUT' ? (item.lastCode || '') : (item.newCode || '')) || getDefaultCodeForUnit(item.unit);
         const clearType = item.type === 'CHECKOUT' ? 'checkout' : 'checkin';
         div.innerHTML = `
           <div class="flex items-center gap-2.5 w-full sm:w-[150px] shrink-0">
