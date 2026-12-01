@@ -1068,21 +1068,28 @@
       fillGrid('yang-grid-1b', 16, totalDays, 'YANG');
     }
 
-    function applyPermanentCodeToExistingDaily(unitCode, newAccessCode) {
+    function applyPermanentCodeToExistingDaily(unitCode, prevAccessCode, newAccessCode) {
       const upperUnit = String(unitCode || '').toUpperCase();
-      const cleanCode = String(newAccessCode || '').trim().slice(0, 15);
-      if (!upperUnit || !cleanCode) return false;
+      const oldClean = String(prevAccessCode || '').trim().slice(0, 15);
+      const newClean = String(newAccessCode || '').trim().slice(0, 15);
+      if (!upperUnit) return false;
 
       let updatedAny = false;
       Object.keys(state.schedules).forEach(dateKey => {
         (state.schedules[dateKey] || []).forEach(entry => {
           if ((entry.unit || '').toUpperCase() === upperUnit) {
-            if (entry.type === 'CHECKOUT' && !(entry.lastCode || '').trim()) {
-              entry.lastCode = cleanCode;
-              updatedAny = true;
-            } else if (entry.type === 'CHECKIN' && !(entry.newCode || '').trim()) {
-              entry.newCode = cleanCode;
-              updatedAny = true;
+            if (entry.type === 'CHECKOUT') {
+              const current = (entry.lastCode || '').trim();
+              if (!current || current === oldClean) {
+                entry.lastCode = newClean;
+                updatedAny = true;
+              }
+            } else if (entry.type === 'CHECKIN') {
+              const current = (entry.newCode || '').trim();
+              if (!current || current === oldClean) {
+                entry.newCode = newClean;
+                updatedAny = true;
+              }
             }
           }
         });
@@ -1094,9 +1101,10 @@
       const match = state.masterDB.find(m => m.code === code);
       if (match) {
         if (field === 'accessCode') {
+          const prevVal = match.accessCode || '';
           const trimmedVal = String(value || '').slice(0, 15);
           match.accessCode = trimmedVal;
-          if (applyPermanentCodeToExistingDaily(code, trimmedVal)) {
+          if (applyPermanentCodeToExistingDaily(code, prevVal, trimmedVal)) {
             renderDailyView();
           }
         } else {
