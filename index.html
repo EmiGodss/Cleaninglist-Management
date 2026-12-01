@@ -6,182 +6,43 @@
   <title>Cleaner Schedule Manager — EMIJRD Online Services</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070b14'/><polygon points='32,8 52,20 52,44 32,56 12,44 12,20' fill='none' stroke='%2322d3ee' stroke-width='2.5' opacity='0.75'/><path d='M32 16c4 0 7 3 7 7v14c0 5-3 9-7 11-4-2-7-6-7-11V23c0-4 3-7 7-7z' fill='%23d97706'/><path d='M25 24L12 17l4 10 9 2zM39 24l13-7-4 10-9 2z' fill='%23f59e0b'/></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Flatpickr CSS for Enhanced Date Pickers -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <!-- Firebase Compat SDKs (App + Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-    
-    body { 
-      font-family: 'Inter', system-ui, -apple-system, sans-serif !important; 
-      background-color: #070b14; 
-      color: #e2e8f0;
-      min-height: 100vh;
-      scroll-behavior: smooth;
-    }
-
-    *, button, input, select, textarea, table, th, td {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
-    }
-
-    .frozen-top {
-      background:
-        radial-gradient(circle at 18% 50%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 80% 20%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
-        rgba(11, 17, 32, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
-    }
-
-    .logo-frame {
-      background: #060911;
-      box-shadow:
-        0 10px 22px -6px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(34, 211, 238, 0.35),
-        0 0 20px rgba(34, 211, 238, 0.14);
-    }
-    
-    .unit-florence { color: #f87171 !important; font-weight: 800; } 
-    .unit-yang { color: #60a5fa !important; font-weight: 800; } 
-
-    .unit-text {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      text-align: center !important;
-      gap: 2px !important;
-      width: 100%;
-      white-space: nowrap !important;
-      overflow: hidden !important;
-    }
-
-    /* Daily List specific unit text left alignment override */
-    .daily-unit-container .unit-text {
-      justify-content: flex-start !important;
-      text-align: left !important;
-    }
-
-    /* 15-Day View specific unit text sizing */
-    .fifteen-grid .unit-text { 
-      font-size: 11px !important; 
-      font-weight: 800; 
-      justify-content: center !important; 
-      letter-spacing: -0.25px;
-    }
-
-    /* Weekly View specific unit text sizing - fit unit + nights/tag cleanly */
-    .weekly-grid .unit-text {
-      font-size: 11px !important;
-      font-weight: 800;
-      justify-content: center !important;
-      letter-spacing: -0.2px;
-      gap: 2px !important;
-      overflow: visible !important;
-    }
-
-    /* Enhanced Night & Platform Tags - Clear and Readable */
-    .tag-nights, .tag-booking, .tag-airbnb, .tag-ls, .tag-rs, .tag-su {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-weight: 900 !important;
-      border-radius: 3px;
-      white-space: nowrap !important;
-      text-align: center;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .tag-nights { 
-      background-color: #fef08a !important; 
-      color: #713f12 !important; 
-      font-size: 9.5px !important; 
-      padding: 1.5px 3px !important; 
-      letter-spacing: -0.2px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    } 
-
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; background-color: #070b14; color: #e2e8f0; min-height: 100vh; scroll-behavior: smooth; }
+    *, button, input, select, textarea, table, th, td { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+    .frozen-top { background: radial-gradient(circle at 18% 50%, rgba(34, 211, 238, 0.14) 0%, transparent 45%), radial-gradient(circle at 80% 20%, rgba(217, 119, 6, 0.12) 0%, transparent 45%), rgba(11, 17, 32, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65); }
+    .logo-frame { background: #060911; box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 20px rgba(34, 211, 238, 0.14); }
+    .unit-florence { color: #f87171 !important; font-weight: 800; }
+    .unit-yang { color: #60a5fa !important; font-weight: 800; }
+    .unit-text { display: inline-flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; gap: 2px !important; width: 100%; white-space: nowrap !important; overflow: hidden !important; }
+    .daily-unit-container .unit-text { justify-content: flex-start !important; text-align: left !important; }
+    .fifteen-grid .unit-text { font-size: 11px !important; font-weight: 800; justify-content: center !important; letter-spacing: -0.25px; }
+    .weekly-grid .unit-text { font-size: 11px !important; font-weight: 800; justify-content: center !important; letter-spacing: -0.2px; gap: 2px !important; overflow: visible !important; }
+    .tag-nights, .tag-booking, .tag-airbnb, .tag-ls, .tag-rs, .tag-su { display: inline-flex !important; align-items: center !important; justify-content: center !important; font-weight: 900 !important; border-radius: 3px; white-space: nowrap !important; text-align: center; line-height: 1; flex-shrink: 0; }
+    .tag-nights { background-color: #fef08a !important; color: #713f12 !important; font-size: 9.5px !important; padding: 1.5px 3px !important; letter-spacing: -0.2px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
     .tag-booking { background-color: #38bdf8 !important; color: #082f49 !important; font-size: 9px !important; padding: 1.5px 3px !important; }
     .tag-airbnb { background-color: #f43f5e !important; color: #ffe4e6 !important; font-size: 9px !important; padding: 1.5px 3px !important; }
     .tag-ls { background-color: #10b981 !important; color: #022c22 !important; font-size: 9.5px !important; padding: 1.5px 3px !important; }
     .tag-rs { background-color: #ec4899 !important; color: #500724 !important; font-size: 9.5px !important; padding: 1.5px 3px !important; }
     .tag-su { background-color: #f97316 !important; color: #431407 !important; font-size: 9.5px !important; padding: 1.5px 3px !important; }
-
-    .count-pill {
-      background-color: rgba(34, 211, 238, 0.14);
-      color: #67e8f9;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      font-weight: 800;
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-left: 4px;
-      line-height: 12px;
-      flex-shrink: 0;
-    }
-
-    .count-pill-zero {
-      background-color: #0d1424;
-      color: #64748b;
-      border: 1px solid rgba(51, 65, 85, 0.6);
-      font-weight: 700;
-      font-size: 9.5px;
-      padding: 1px 5px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-left: 4px;
-      line-height: 12px;
-      flex-shrink: 0;
-    }
-
-    .input-none-red {
-      background-color: #450a0a !important;
-      border-color: #ef4444 !important;
-      color: #fca5a5 !important;
-      font-weight: 700;
-    }
-
-    .glass-card {
-      background: #0d1424 !important;
-      border: 1px solid rgba(51, 65, 85, 0.75) !important;
-      color: #f1f5f9;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .glass-card:hover {
-      border-color: rgba(34, 211, 238, 0.35) !important;
-    }
-
-    .unit-row-container {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 60px;
-      will-change: transform;
-    }
-    
+    .count-pill { background-color: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.3); font-weight: 800; font-size: 10px; padding: 1px 5px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; line-height: 12px; flex-shrink: 0; }
+    .count-pill-zero { background-color: #0d1424; color: #64748b; border: 1px solid rgba(51, 65, 85, 0.6); font-weight: 700; font-size: 9.5px; padding: 1px 5px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; line-height: 12px; flex-shrink: 0; }
+    .input-none-red { background-color: #450a0a !important; border-color: #ef4444 !important; color: #fca5a5 !important; font-weight: 700; }
+    .glass-card { background: #0d1424 !important; border: 1px solid rgba(51, 65, 85, 0.75) !important; color: #f1f5f9; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .glass-card:hover { border-color: rgba(34, 211, 238, 0.35) !important; }
+    .unit-row-container { content-visibility: auto; contain-intrinsic-size: auto 60px; will-change: transform; }
     .weekly-section-bg { background: rgba(7, 11, 20, 0.75) !important; }
     .no-copy { user-select: none; }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: #0d1424; border-radius: 4px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
-    .flatpickr-calendar {
-      background: #0d1424 !important;
-      border: 1px solid rgba(34, 211, 238, 0.3) !important;
-      box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.75) !important;
-      font-family: 'Inter', sans-serif !important;
-      border-radius: 1rem !important;
-      color: #f8fafc !important;
-    }
+    .flatpickr-calendar { background: #0d1424 !important; border: 1px solid rgba(34, 211, 238, 0.3) !important; box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.75) !important; font-family: 'Inter', sans-serif !important; border-radius: 1rem !important; color: #f8fafc !important; }
     .flatpickr-days { background: #0d1424 !important; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem; }
     .flatpickr-day.selected, .flatpickr-day.selected:hover { background: #06b6d4 !important; border-color: #06b6d4 !important; color: #070b14 !important; font-weight: 800; }
     .flatpickr-day:hover { background: #1e293b !important; }
@@ -192,14 +53,11 @@
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-  <!-- NOTIFICATION TOAST POPUP -->
+  <!-- NOTIFICATION TOAST -->
   <div id="notification-toast" class="fixed top-6 right-6 z-50 transform translate-y-[-200%] opacity-0 transition-all duration-300 ease-in-out pointer-events-none">
     <div class="glass-card bg-slate-900/95 border border-cyan-400/45 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
       <div class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7" class="text-cyan-400" stroke-width="1.6"/>
-          <path d="M12 7a3 3 0 0 1 3 3v4a5 5 0 0 1-3 4.6A5 5 0 0 1 9 14v-4a3 3 0 0 1 3-3z" fill="currentColor" class="text-amber-400/90" stroke="none"/>
-        </svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7" class="text-cyan-400" stroke-width="1.6"/><path d="M12 7a3 3 0 0 1 3 3v4a5 5 0 0 1-3 4.6A5 5 0 0 1 9 14v-4a3 3 0 0 1 3-3z" fill="currentColor" class="text-amber-400/90" stroke="none"/></svg>
       </div>
       <div>
         <h4 id="toast-title" class="text-xs font-bold text-white uppercase tracking-wider">Notification</h4>
@@ -208,406 +66,369 @@
     </div>
   </div>
 
-  <!-- FROZEN TOP HEADER + NAVIGATION (FULL WIDTH) -->
-  <header class="frozen-top border-b border-slate-800/90 sticky top-0 z-30 py-3 px-3 sm:px-4">
-    <div class="w-full max-w-full mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <div class="logo-frame w-20 sm:w-24 shrink-0 rounded-xl p-1 overflow-hidden">
-          <img src="./logo.jpg" alt="EMIJRD Online Services Logo" class="w-full h-12 sm:h-14 object-cover rounded-lg block">
+  <!-- LOGIN GATE -->
+  <div id="auth-gate" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#070b14]">
+    <div class="glass-card w-full max-w-md p-7 rounded-2xl shadow-2xl border border-cyan-500/30 space-y-6">
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="logo-frame w-24 rounded-xl p-1.5 overflow-hidden">
+          <img src="./logo.jpg" alt="EMIJRD Online Services Logo" class="w-full h-14 object-cover rounded-lg block">
         </div>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2 mb-0.5">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-400/30">
-              <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7" class="text-cyan-400" stroke-width="1.6"/>
-                <path d="M12 7a3 3 0 0 1 3 3v4a5 5 0 0 1-3 4.6A5 5 0 0 1 9 14v-4a3 3 0 0 1 3-3z" fill="currentColor" class="text-amber-400/90" stroke="none"/>
-                <path d="M9 10L4.5 7.5M15 10l4.5-2.5" stroke-linecap="round"/>
-              </svg>
-              <span>EMIJRD Online Services</span>
-            </div>
-            <!-- FIREBASE SYNC STATUS PILL -->
-            <span id="db-sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700">
-              <span id="db-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="db-sync-text">Connecting DB...</span>
-            </span>
-          </div>
-          <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">Cleaner Schedule Manager</h1>
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-400/30 mb-1">EMIJRD Online Services</span>
+          <h2 class="text-xl font-extrabold text-white tracking-tight">Cleaner Schedule Manager</h2>
+          <p class="text-xs text-slate-400 mt-1">Sign in with your authorized team account.</p>
         </div>
       </div>
-
-      <nav class="flex flex-wrap items-center gap-1 bg-slate-950/90 p-1 rounded-full border border-slate-700/80 shadow-inner self-start lg:self-auto">
-        <button onclick="switchTab('daily')" id="tab-daily" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 shadow-sm transition-all">
-          Daily List
-        </button>
-        <button onclick="switchTab('weekly')" id="tab-weekly" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
-          Weekly List
-        </button>
-        <button onclick="switchTab('fifteen')" id="tab-fifteen" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
-          15-Day View
-        </button>
-        <button onclick="switchTab('master')" id="tab-master" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
-          Master DB (<span id="master-count">0</span>/60)
-        </button>
-      </nav>
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Email Address</label>
+          <input type="email" id="login-email" required placeholder="team@emijrd.com" class="w-full px-3.5 py-2.5 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        </div>
+        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-800 text-xs text-rose-300 font-semibold"></div>
+        <button type="submit" id="login-submit-btn" class="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 rounded-xl text-sm font-extrabold shadow-md transition-all">Sign In</button>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <!-- MAIN CONTAINER: FULL WIDTH TO CLAIM ALL SIDE SPACE -->
-  <main class="w-full max-w-full mx-auto px-2.5 sm:px-4 py-5 flex-1 space-y-5">
-
-    <!-- DAILY LIST VIEW (DEFAULT) -->
-    <div id="view-daily" class="space-y-6">
-      <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
-        <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="stepDailyDate(-1)" title="Previous Day" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">&larr; Prev</button>
-            <input type="text" id="daily-date-picker" onchange="renderDailyView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
-            <button onclick="stepDailyDate(1)" title="Next Day" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">Next &rarr;</button>
-            <span id="daily-date-label" class="text-sm font-bold text-cyan-300 ml-1"></span>
+  <!-- APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
+    <header class="frozen-top border-b border-slate-800/90 sticky top-0 z-30 py-3 px-3 sm:px-4">
+      <div class="w-full max-w-full mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div class="logo-frame w-20 sm:w-24 shrink-0 rounded-xl p-1 overflow-hidden">
+            <img src="./logo.jpg" alt="EMIJRD Online Services Logo" class="w-full h-12 sm:h-14 object-cover rounded-lg block">
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 rounded-xl border border-slate-700 hover:border-cyan-400 transition-all">
-              Manage / Edit List
-            </button>
-            <select id="daily-entry-type" class="px-3 py-2 border border-slate-700 rounded-xl text-xs font-bold bg-slate-950 text-white">
-              <option value="BOTH" selected>Both (Auto-Sort)</option>
-              <option value="CHECKOUT">Check-Out</option>
-              <option value="CHECKIN">Check-In</option>
-            </select>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-0.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-400/30">
+                <span>EMIJRD Online Services</span>
+              </div>
+              <span id="db-sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-slate-400 border border-slate-700">
+                <span id="db-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="db-sync-text">Connecting DB...</span>
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">Cleaner Schedule Manager</h1>
           </div>
         </div>
-        <textarea id="daily-input" rows="3" placeholder="Enter units here (e.g. EC1113 | BB1508E 2)..." class="w-full px-4 py-3 border border-slate-700 rounded-xl text-sm font-mono bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
-        <div class="flex justify-between items-center">
-          <button onclick="sortDailyAlphabetical()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition-all">
-            Sort A-Z
-          </button>
-          <button onclick="processDailyInput()" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-md active:scale-95 transition-all">Enter &amp; Sort Daily List</button>
+        <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          <nav class="flex flex-wrap items-center gap-1 bg-slate-950/90 p-1 rounded-full border border-slate-700/80 shadow-inner">
+            <button onclick="switchTab('daily')" id="tab-daily" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 shadow-sm transition-all">Daily List</button>
+            <button onclick="switchTab('weekly')" id="tab-weekly" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">Weekly List</button>
+            <button onclick="switchTab('fifteen')" id="tab-fifteen" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">15-Day View</button>
+            <button onclick="switchTab('master')" id="tab-master" class="py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all">Master DB (<span id="master-count">0</span>/60)</button>
+          </nav>
+          <button onclick="handleLogout()" class="py-1.5 px-3 rounded-full text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/70 transition-all">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="w-full max-w-full mx-auto px-2.5 sm:px-4 py-5 flex-1 space-y-5">
+      <!-- DAILY VIEW -->
+      <div id="view-daily" class="space-y-6">
+        <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="stepDailyDate(-1)" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">&larr; Prev</button>
+              <input type="text" id="daily-date-picker" onchange="renderDailyView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
+              <button onclick="stepDailyDate(1)" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">Next &rarr;</button>
+              <span id="daily-date-label" class="text-sm font-bold text-cyan-300 ml-1"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 rounded-xl border border-slate-700">Manage / Edit List</button>
+              <select id="daily-entry-type" class="px-3 py-2 border border-slate-700 rounded-xl text-xs font-bold bg-slate-950 text-white">
+                <option value="BOTH" selected>Both (Auto-Sort)</option>
+                <option value="CHECKOUT">Check-Out</option>
+                <option value="CHECKIN">Check-In</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="daily-input" rows="3" placeholder="Enter units here (e.g. EC1113 | BB1508E 2)..." class="w-full px-4 py-3 border border-slate-700 rounded-xl text-sm font-mono bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
+          <div class="flex justify-between items-center">
+            <button onclick="sortDailyAlphabetical()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold border border-slate-700">Sort A-Z</button>
+            <button onclick="processDailyInput()" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-md">Enter &amp; Sort Daily List</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-card p-4 rounded-2xl shadow-sm border border-rose-950/50">
+            <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
+              <h3 class="text-sm font-bold text-rose-400">Florence Schedule</h3>
+              <button onclick="uncheckAllForCleaner('FLORENCE')" class="text-[10px] px-2.5 py-1 bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 rounded-lg border border-rose-900 font-bold">Checking Done</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-slate-400">Check-Out: <span id="count-daily-f-out" class="count-pill">0</span></h4>
+                  <button onclick="copyDailyCleanerSection('FLORENCE', 'CHECKOUT')" class="text-[10px] px-2 py-0.5 bg-rose-950/60 text-rose-300 rounded font-bold">Copy Check-Out</button>
+                </div>
+                <div id="daily-florence-checkout" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-slate-400">Check-In: <span id="count-daily-f-in" class="count-pill">0</span></h4>
+                  <button onclick="copyDailyCleanerSection('FLORENCE', 'CHECKIN')" class="text-[10px] px-2 py-0.5 bg-rose-950/60 text-rose-300 rounded font-bold">Copy Check-In</button>
+                </div>
+                <div id="daily-florence-checkin" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-2xl shadow-sm border border-sky-950/50">
+            <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
+              <h3 class="text-sm font-bold text-sky-400">Yang Schedule</h3>
+              <button onclick="uncheckAllForCleaner('YANG')" class="text-[10px] px-2.5 py-1 bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 rounded-lg border border-sky-900 font-bold">Checking Done</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-slate-400">Check-Out: <span id="count-daily-y-out" class="count-pill">0</span></h4>
+                  <button onclick="copyDailyCleanerSection('YANG', 'CHECKOUT')" class="text-[10px] px-2 py-0.5 bg-sky-950/60 text-sky-300 rounded font-bold">Copy Check-Out</button>
+                </div>
+                <div id="daily-yang-checkout" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <h4 class="text-xs font-bold text-slate-400">Check-In: <span id="count-daily-y-in" class="count-pill">0</span></h4>
+                  <button onclick="copyDailyCleanerSection('YANG', 'CHECKIN')" class="text-[10px] px-2 py-0.5 bg-sky-950/60 text-sky-300 rounded font-bold">Copy Check-In</button>
+                </div>
+                <div id="daily-yang-checkin" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="daily-inspection-box" class="glass-card p-5 rounded-2xl shadow-sm border border-amber-500/40 bg-amber-950/15 space-y-3 max-w-2xl">
+          <div class="flex justify-between items-center border-b border-amber-500/20 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">👩‍💼</span>
+              <h3 id="daily-inspection-title" class="text-sm font-extrabold text-amber-300 uppercase tracking-wider">Daily Inspections List</h3>
+              <span id="daily-inspection-count" class="count-pill bg-amber-900/80 text-amber-200 border border-amber-600/40">0</span>
+            </div>
+            <button onclick="copyDailyInspections()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold rounded-lg text-xs">Copy List</button>
+          </div>
+          <div id="daily-inspection-list" class="flex flex-col space-y-2.5 text-xs"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- FLORENCE SCHEDULE -->
-        <div class="glass-card p-4 rounded-2xl shadow-sm border border-rose-950/50">
-          <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-bold text-rose-400">Florence Schedule</h3>
-            <button onclick="uncheckAllForCleaner('FLORENCE')" class="text-[10px] px-2.5 py-1 bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 rounded-lg border border-rose-900 font-bold">
-              Checking Done
-            </button>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <h4 class="text-xs font-bold text-slate-400">Check-Out: <span id="count-daily-f-out" class="count-pill">0</span></h4>
-                <button onclick="copyDailyCleanerSection('FLORENCE', 'CHECKOUT')" class="text-[10px] px-2 py-0.5 bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 rounded font-bold">Copy Check-Out</button>
-              </div>
-              <div id="daily-florence-checkout" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
+      <!-- WEEKLY VIEW -->
+      <div id="view-weekly" class="hidden space-y-5">
+        <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-slate-300">Select Target Date:</span>
+              <input type="text" id="weekly-target-date" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
             </div>
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <h4 class="text-xs font-bold text-slate-400">Check-In: <span id="count-daily-f-in" class="count-pill">0</span></h4>
-                <button onclick="copyDailyCleanerSection('FLORENCE', 'CHECKIN')" class="text-[10px] px-2 py-0.5 bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 rounded font-bold">Copy Check-In</button>
-              </div>
-              <div id="daily-florence-checkin" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- YANG SCHEDULE -->
-        <div class="glass-card p-4 rounded-2xl shadow-sm border border-sky-950/50">
-          <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-bold text-sky-400">Yang Schedule</h3>
-            <button onclick="uncheckAllForCleaner('YANG')" class="text-[10px] px-2.5 py-1 bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 rounded-lg border border-sky-900 font-bold">
-              Checking Done
-            </button>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <h4 class="text-xs font-bold text-slate-400">Check-Out: <span id="count-daily-y-out" class="count-pill">0</span></h4>
-                <button onclick="copyDailyCleanerSection('YANG', 'CHECKOUT')" class="text-[10px] px-2 py-0.5 bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 rounded font-bold">Copy Check-Out</button>
-              </div>
-              <div id="daily-yang-checkout" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
-            </div>
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <h4 class="text-xs font-bold text-slate-400">Check-In: <span id="count-daily-y-in" class="count-pill">0</span></h4>
-                <button onclick="copyDailyCleanerSection('YANG', 'CHECKIN')" class="text-[10px] px-2 py-0.5 bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 rounded font-bold">Copy Check-In</button>
-              </div>
-              <div id="daily-yang-checkin" class="space-y-1 text-lg font-bold min-h-[30px]"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- DAILY COLLATED INSPECTIONS BOX (7 DAYS A WEEK) -->
-      <div id="daily-inspection-box" class="glass-card p-5 rounded-2xl shadow-sm border border-amber-500/40 bg-amber-950/15 space-y-3 max-w-2xl">
-        <div class="flex justify-between items-center border-b border-amber-500/20 pb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="text-base">👩‍💼</span>
-            <h3 id="daily-inspection-title" class="text-sm font-extrabold text-amber-300 uppercase tracking-wider">Daily Inspections List</h3>
-            <span id="daily-inspection-count" class="count-pill bg-amber-900/80 text-amber-200 border border-amber-600/40">0</span>
-          </div>
-          <button onclick="copyDailyInspections()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-lg text-xs shadow-sm transition-colors">
-            Copy List
-          </button>
-        </div>
-        <div id="daily-inspection-list" class="flex flex-col space-y-2.5 text-xs"></div>
-      </div>
-    </div>
-
-    <!-- WEEKLY LIST VIEW -->
-    <div id="view-weekly" class="hidden space-y-5">
-      <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
-        <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-slate-300">Select Target Date:</span>
-            <input type="text" id="weekly-target-date" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
-          </div>
-          <div class="flex items-center gap-2">
             <select id="weekly-entry-type" class="px-3 py-2 border border-slate-700 rounded-xl text-xs font-bold bg-slate-950 text-white">
               <option value="BOTH" selected>Both (Auto-Sort)</option>
               <option value="CHECKOUT">Check-Out</option>
               <option value="CHECKIN">Check-In</option>
             </select>
           </div>
-        </div>
-        <textarea id="weekly-input" rows="3" placeholder="Enter weekly units here (e.g. EC1113 | BB1508E 2)..." class="w-full px-4 py-3 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
-        <div class="flex justify-between items-center">
-          <button onclick="sortWeeklyAlphabetical()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition-all">
-            Sort A-Z Week
-          </button>
-          <button onclick="processWeeklyInput()" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-md active:scale-95 transition-all">
-            Sort to Weekly List
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-300">Select Week Anchor:</span>
-          <button onclick="stepWeeklyDate(-1)" title="Previous Week" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">&larr; Prev Week</button>
-          <input type="text" id="weekly-picker" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
-          <button onclick="stepWeeklyDate(1)" title="Next Week" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">Next Week &rarr;</button>
-          <span id="weekly-range-label" class="text-xs font-bold text-cyan-300 ml-1"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 rounded-lg border border-slate-700 transition-all">
-            Manage / Edit List
-          </button>
-          <button onclick="switchCleanerTab('FLORENCE')" id="cleaner-tab-florence" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-sm">Florence</button>
-          <button onclick="switchCleanerTab('YANG')" id="cleaner-tab-yang" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Yang</button>
-        </div>
-      </div>
-
-      <div id="weekly-florence-section" class="space-y-5">
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-rose-600 to-pink-600 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span>Florence - Check-Out List</span>
-              <button onclick="copyListFromElement('f-weekly-checkout-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="f-weekly-checkout-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-rose-700 to-pink-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span>Florence - Check-In List</span>
-              <button onclick="copyListFromElement('f-weekly-checkin-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="f-weekly-checkin-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="weekly-yang-section" class="hidden space-y-5">
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span>Yang - Check-Out List</span>
-              <button onclick="copyListFromElement('y-weekly-checkout-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="y-weekly-checkout-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-cyan-800 to-blue-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span>Yang - Check-In List</span>
-              <button onclick="copyListFromElement('y-weekly-checkin-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="y-weekly-checkin-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 15-DAY VIEW -->
-    <div id="view-fifteen" class="hidden space-y-5">
-      <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-300">Select Month:</span>
-          <button onclick="stepFifteenMonth(-1)" title="Previous Month" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">&larr; Prev Month</button>
-          <input type="text" id="fifteen-month-picker" onchange="render15DayView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
-          <button onclick="stepFifteenMonth(1)" title="Next Month" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold transition-all">Next Month &rarr;</button>
-          <button onclick="sort15DayAlphabetical()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 transition-all ml-1">
-            Sort A-Z Month
-          </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 text-slate-200 rounded-lg border border-slate-700 transition-all">
-            Manage / Edit List
-          </button>
-          <button onclick="switch15Cleaner('FLORENCE')" id="fifteen-tab-flo" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-sm">Florence (Flo)</button>
-          <button onclick="switch15Cleaner('YANG')" id="fifteen-tab-yang" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Yang</button>
-        </div>
-      </div>
-
-      <div class="glass-card p-5 rounded-2xl shadow-sm space-y-3">
-        <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider">
-          Special Cleaning Summary (<span id="summary-month-label">Selected Month</span>)
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-900/50">
-            <span class="font-bold text-emerald-400 block mb-1">LANDLORD STAYED CLEANING [LS]:</span>
-            <div id="summary-ls-list" class="space-y-0.5 text-slate-300 font-semibold">
-              <span class="text-slate-500 italic font-normal">None</span>
-            </div>
-          </div>
-          <div class="bg-pink-950/40 p-3 rounded-xl border border-pink-900/50">
-            <span class="font-bold text-pink-400 block mb-1">ROOM SERVICE CLEANING [RS]:</span>
-            <div id="summary-rs-list" class="space-y-0.5 text-slate-300 font-semibold">
-              <span class="text-slate-500 italic font-normal">None</span>
-            </div>
-          </div>
-          <div class="bg-orange-950/40 p-3 rounded-xl border border-orange-900/50">
-            <span class="font-bold text-orange-400 block mb-1">SET-UP CLEANING [SU]:</span>
-            <div id="summary-su-list" class="space-y-0.5 text-slate-300 font-semibold">
-              <span class="text-slate-500 italic font-normal">None</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="fifteen-flo-section" class="space-y-5">
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-rose-600 to-red-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span id="label-flo-15a">CLEANING A (FLO)</span>
-              <button onclick="copyListFromElement('flo-grid-1a')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="flo-grid-1a" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-rose-700 to-pink-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span id="label-flo-15b">CLEANING B (FLO)</span>
-              <button onclick="copyListFromElement('flo-grid-1b')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="flo-grid-1b" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="fifteen-yang-section" class="hidden space-y-5">
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span id="label-yang-15a">CLEANING A (YANG)</span>
-              <button onclick="copyListFromElement('yang-grid-1a')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="yang-grid-1a" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-          <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
-            <div class="bg-gradient-to-r from-cyan-800 to-blue-700 px-4 py-2.5 font-bold text-white text-xs uppercase tracking-wider flex justify-between items-center">
-              <span id="label-yang-15b">CLEANING B (YANG)</span>
-              <button onclick="copyListFromElement('yang-grid-1b')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 hover:bg-white/40 text-white font-bold rounded">Copy</button>
-            </div>
-            <div id="yang-grid-1b" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MASTER DATABASE VIEW -->
-    <div id="view-master" class="hidden space-y-6">
-      <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="text-base font-bold text-slate-100">Master Database Management (Max 60 Units)</h2>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="exportBackupData()" class="px-3 py-1.5 text-xs font-semibold bg-cyan-950/70 text-cyan-300 hover:bg-cyan-900 rounded-lg border border-cyan-800/60">
-              Export Backup
-            </button>
-            <button onclick="document.getElementById('import-file-input').click()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-950/70 text-emerald-300 hover:bg-emerald-900 rounded-lg border border-emerald-800/60">
-              Import Backup
-            </button>
-            <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importBackupData(event)">
-            <button onclick="clearMasterDB()" class="px-3 py-1.5 text-xs font-semibold bg-rose-700 hover:bg-rose-600 text-white rounded-lg shadow-sm">
-              Clear All Units
-            </button>
+          <textarea id="weekly-input" rows="3" placeholder="Enter weekly units here..." class="w-full px-4 py-3 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
+          <div class="flex justify-between items-center">
+            <button onclick="sortWeeklyAlphabetical()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold border border-slate-700">Sort A-Z Week</button>
+            <button onclick="processWeeklyInput()" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-xl text-xs font-extrabold shadow-md">Sort to Weekly List</button>
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="new-unit-code" placeholder="Enter Unit Code (e.g. AU6514)" class="flex-1 px-4 py-2 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
-          <select id="new-unit-cleaner" class="px-4 py-2 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
-            <option value="FLORENCE">Florence (Red Font)</option>
-            <option value="YANG">Yang (Blue Font)</option>
-          </select>
-          <button onclick="addMasterUnit()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl text-xs font-extrabold transition-all">Add Unit</button>
-        </div>
-      </div>
-
-      <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
-        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-300">Select Week Anchor:</span>
+            <button onclick="stepWeeklyDate(-1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">&larr; Prev Week</button>
+            <input type="text" id="weekly-picker" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
+            <button onclick="stepWeeklyDate(1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">Next Week &rarr;</button>
+            <span id="weekly-range-label" class="text-xs font-bold text-cyan-300 ml-1"></span>
+          </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-300">Sort:</span>
-            <select id="master-sort-order" onchange="renderMasterDB()" class="px-3 py-1.5 border border-slate-700 rounded-lg text-xs font-bold bg-slate-950 text-white">
-              <option value="AZ">A - Z</option>
-              <option value="ZA">Z - A</option>
-            </select>
+            <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 text-slate-200 rounded-lg border border-slate-700">Manage / Edit List</button>
+            <button onclick="switchCleanerTab('FLORENCE')" id="cleaner-tab-florence" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white">Florence</button>
+            <button onclick="switchCleanerTab('YANG')" id="cleaner-tab-yang" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Yang</button>
           </div>
-          <div class="flex items-center gap-2 flex-1 sm:w-64">
-            <div class="relative w-full">
-              <input type="text" id="master-search-input" oninput="renderMasterDB()" placeholder="Search unit code..." class="w-full px-3 py-1.5 border border-slate-700 rounded-lg text-xs bg-slate-950 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-400">
+        </div>
+
+        <div id="weekly-florence-section" class="space-y-5">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-rose-600 to-pink-600 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span>Florence - Check-Out List</span>
+                <button onclick="copyListFromElement('f-weekly-checkout-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="f-weekly-checkout-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-rose-700 to-pink-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span>Florence - Check-In List</span>
+                <button onclick="copyListFromElement('f-weekly-checkin-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="f-weekly-checkin-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
             </div>
           </div>
         </div>
-        <div class="text-xs text-slate-400 font-medium hidden md:block">
-          Type <b>NONE</b> to flag red. Auto-saves to Firebase instantly.
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="glass-card p-4 rounded-2xl shadow-sm">
-          <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-bold text-rose-400">Florence Units (Red)</h3>
-            <button onclick="copyListFromElement('florence-master-list')" class="px-2.5 py-1 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700">
-              Copy Units
-            </button>
+        <div id="weekly-yang-section" class="hidden space-y-5">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span>Yang - Check-Out List</span>
+                <button onclick="copyListFromElement('y-weekly-checkout-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="y-weekly-checkout-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-cyan-800 to-blue-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span>Yang - Check-In List</span>
+                <button onclick="copyListFromElement('y-weekly-checkin-grid')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="y-weekly-checkin-grid" class="weekly-section-bg weekly-grid grid grid-cols-7 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
           </div>
-          <ul id="florence-master-list" class="space-y-3 text-sm custom-scrollbar max-h-[500px] overflow-y-auto pr-1"></ul>
         </div>
-        <div class="glass-card p-4 rounded-2xl shadow-sm">
-          <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-bold text-sky-400">Yang Units (Blue)</h3>
-            <button onclick="copyListFromElement('yang-master-list')" class="px-2.5 py-1 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700">
-              Copy Units
-            </button>
+      </div>
+
+      <!-- 15-DAY VIEW -->
+      <div id="view-fifteen" class="hidden space-y-5">
+        <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-300">Select Month:</span>
+            <button onclick="stepFifteenMonth(-1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">&larr; Prev Month</button>
+            <input type="text" id="fifteen-month-picker" onchange="render15DayView()" class="px-3.5 py-1.5 border border-slate-700 rounded-lg text-sm font-semibold bg-slate-950 text-white w-44 min-w-[172px] text-center">
+            <button onclick="stepFifteenMonth(1)" class="px-2.5 py-1.5 bg-slate-900 text-slate-200 rounded-lg border border-slate-700 text-xs font-bold">Next Month &rarr;</button>
+            <button onclick="sort15DayAlphabetical()" class="px-3 py-1.5 bg-slate-900 text-slate-200 rounded-lg text-xs font-bold border border-slate-700 ml-1">Sort A-Z Month</button>
           </div>
-          <ul id="yang-master-list" class="space-y-3 text-sm custom-scrollbar max-h-[500px] overflow-y-auto pr-1"></ul>
+          <div class="flex items-center gap-2">
+            <button onclick="openManageModal()" class="px-3.5 py-1.5 text-xs font-bold bg-slate-900 text-slate-200 rounded-lg border border-slate-700">Manage / Edit List</button>
+            <button onclick="switch15Cleaner('FLORENCE')" id="fifteen-tab-flo" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white">Florence (Flo)</button>
+            <button onclick="switch15Cleaner('YANG')" id="fifteen-tab-yang" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Yang</button>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Special Cleaning Summary (<span id="summary-month-label">Selected Month</span>)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-900/50">
+              <span class="font-bold text-emerald-400 block mb-1">LANDLORD STAYED CLEANING [LS]:</span>
+              <div id="summary-ls-list" class="space-y-0.5 text-slate-300 font-semibold"><span class="text-slate-500 italic font-normal">None</span></div>
+            </div>
+            <div class="bg-pink-950/40 p-3 rounded-xl border border-pink-900/50">
+              <span class="font-bold text-pink-400 block mb-1">ROOM SERVICE CLEANING [RS]:</span>
+              <div id="summary-rs-list" class="space-y-0.5 text-slate-300 font-semibold"><span class="text-slate-500 italic font-normal">None</span></div>
+            </div>
+            <div class="bg-orange-950/40 p-3 rounded-xl border border-orange-900/50">
+              <span class="font-bold text-orange-400 block mb-1">SET-UP CLEANING [SU]:</span>
+              <div id="summary-su-list" class="space-y-0.5 text-slate-300 font-semibold"><span class="text-slate-500 italic font-normal">None</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fifteen-flo-section" class="space-y-5">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-rose-600 to-red-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span id="label-flo-15a">CLEANING A (FLO)</span>
+                <button onclick="copyListFromElement('flo-grid-1a')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="flo-grid-1a" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-rose-700 to-pink-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span id="label-flo-15b">CLEANING B (FLO)</span>
+                <button onclick="copyListFromElement('flo-grid-1b')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="flo-grid-1b" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fifteen-yang-section" class="hidden space-y-5">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-cyan-700 to-teal-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span id="label-yang-15a">CLEANING A (YANG)</span>
+                <button onclick="copyListFromElement('yang-grid-1a')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="yang-grid-1a" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden shadow-sm min-w-0">
+              <div class="bg-gradient-to-r from-cyan-800 to-blue-700 px-4 py-2.5 font-bold text-white text-xs uppercase flex justify-between items-center">
+                <span id="label-yang-15b">CLEANING B (YANG)</span>
+                <button onclick="copyListFromElement('yang-grid-1b')" class="no-copy px-2.5 py-1 text-[11px] bg-white/25 text-white font-bold rounded">Copy</button>
+              </div>
+              <div id="yang-grid-1b" class="weekly-section-bg fifteen-grid grid grid-cols-8 divide-x divide-slate-800 text-xs p-1 gap-0.5 w-full"></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-  </main>
+      <!-- MASTER DB VIEW -->
+      <div id="view-master" class="hidden space-y-6">
+        <div class="glass-card p-5 rounded-2xl shadow-sm space-y-4 border-l-4 border-l-amber-500">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h2 class="text-base font-bold text-slate-100">Master Database Management (Max 60 Units)</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportBackupData()" class="px-3 py-1.5 text-xs font-semibold bg-cyan-950/70 text-cyan-300 rounded-lg border border-cyan-800/60">Export Backup</button>
+              <button onclick="document.getElementById('import-file-input').click()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-950/70 text-emerald-300 rounded-lg border border-emerald-800/60">Import Backup</button>
+              <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="importBackupData(event)">
+              <button onclick="clearMasterDB()" class="px-3 py-1.5 text-xs font-semibold bg-rose-700 text-white rounded-lg">Clear All Units</button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="new-unit-code" placeholder="Enter Unit Code (e.g. AU6514)" class="flex-1 px-4 py-2 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white">
+            <select id="new-unit-cleaner" class="px-4 py-2 border border-slate-700 rounded-xl text-sm bg-slate-950 text-white">
+              <option value="FLORENCE">Florence (Red Font)</option>
+              <option value="YANG">Yang (Blue Font)</option>
+            </select>
+            <button onclick="addMasterUnit()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-xl text-xs font-extrabold">Add Unit</button>
+          </div>
+        </div>
 
-  <footer class="border-t border-slate-800/90 bg-slate-950/90 py-4 px-4">
-    <div class="w-full max-w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-      <div class="flex items-center gap-2">
-        <img src="./logo.jpg" alt="EMIJRD Online Services" class="w-5 h-5 rounded object-cover border border-cyan-500/30">
-        <span class="font-semibold text-slate-200">EMIJRD Online Services</span>
+        <div class="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-300">Sort:</span>
+              <select id="master-sort-order" onchange="renderMasterDB()" class="px-3 py-1.5 border border-slate-700 rounded-lg text-xs font-bold bg-slate-950 text-white">
+                <option value="AZ">A - Z</option>
+                <option value="ZA">Z - A</option>
+              </select>
+            </div>
+            <input type="text" id="master-search-input" oninput="renderMasterDB()" placeholder="Search unit code..." class="px-3 py-1.5 border border-slate-700 rounded-lg text-xs bg-slate-950 text-white font-semibold sm:w-64">
+          </div>
+          <div class="text-xs text-slate-400 font-medium hidden md:block">Type <b>NONE</b> to flag red. Auto-saves to Firebase instantly.</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-card p-4 rounded-2xl shadow-sm">
+            <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
+              <h3 class="text-sm font-bold text-rose-400">Florence Units (Red)</h3>
+              <button onclick="copyListFromElement('florence-master-list')" class="px-2.5 py-1 text-xs font-semibold bg-slate-900 text-slate-200 rounded-lg border border-slate-700">Copy Units</button>
+            </div>
+            <ul id="florence-master-list" class="space-y-3 text-sm custom-scrollbar max-h-[500px] overflow-y-auto pr-1"></ul>
+          </div>
+          <div class="glass-card p-4 rounded-2xl shadow-sm">
+            <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-2">
+              <h3 class="text-sm font-bold text-sky-400">Yang Units (Blue)</h3>
+              <button onclick="copyListFromElement('yang-master-list')" class="px-2.5 py-1 text-xs font-semibold bg-slate-900 text-slate-200 rounded-lg border border-slate-700">Copy Units</button>
+            </div>
+            <ul id="yang-master-list" class="space-y-3 text-sm custom-scrollbar max-h-[500px] overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
       </div>
-      <span>Cleaner Schedule Manager</span>
-    </div>
-  </footer>
+    </main>
+
+    <footer class="border-t border-slate-800/90 bg-slate-950/90 py-4 px-4">
+      <div class="w-full max-w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <img src="./logo.jpg" alt="EMIJRD Online Services" class="w-5 h-5 rounded object-cover border border-cyan-500/30">
+          <span class="font-semibold text-slate-200">EMIJRD Online Services</span>
+        </div>
+        <span>Cleaner Schedule Manager</span>
+      </div>
+    </footer>
+  </div>
 
   <!-- MANAGE MODAL -->
   <div id="manage-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -616,7 +437,6 @@
         <h3 class="text-base font-bold text-slate-100">Manage / Edit Schedule Entries</h3>
         <button onclick="closeManageModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
       </div>
-
       <div class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -638,28 +458,22 @@
             </select>
           </div>
         </div>
-
         <div class="flex gap-2 bg-slate-950 p-3 rounded-xl border border-slate-700">
           <input type="text" id="modal-add-input" placeholder="Add unit (e.g. AU6514)" class="flex-1 px-3 py-1.5 border border-slate-700 rounded-lg text-xs bg-slate-900 text-white">
-          <button onclick="addModalEntry()" class="px-4 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold rounded-lg">Add Entry</button>
+          <button onclick="addModalEntry()" class="px-4 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-extrabold rounded-lg">Add Entry</button>
         </div>
-
         <div>
           <h4 class="text-xs font-bold text-slate-400 mb-2">Current Listed Units for Date:</h4>
           <div id="modal-entries-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-1"></div>
         </div>
       </div>
-
       <div class="flex justify-end pt-2 border-t border-slate-800">
-        <button onclick="closeManageModal()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold rounded-xl border border-slate-700">Close</button>
+        <button onclick="closeManageModal()" class="px-5 py-2 bg-slate-900 text-slate-200 text-xs font-bold rounded-xl border border-slate-700">Close</button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. FIREBASE REALTIME DATABASE CONFIGURATION (Project: emijrd-cleaning-management)
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCH4MC25CyKY_iiHUDNfxKH7p9CXB12vOA",
       authDomain: "emijrd-cleaning-management.firebaseapp.com",
@@ -671,17 +485,11 @@
       measurementId: "G-NQJW1SDN3W"
     };
 
-    let rtdb = null;
-    let isFirebaseReady = false;
-    let isRemoteSyncing = false;
-    let fieldSyncTimer = null;
+    let rtdb = null, auth = null, isFirebaseReady = false, isRemoteSyncing = false, fieldSyncTimer = null, listenerAttached = false;
 
     function updateSyncStatus(status, label) {
-      const badge = document.getElementById('db-sync-badge');
-      const dot = document.getElementById('db-sync-dot');
-      const text = document.getElementById('db-sync-text');
+      const badge = document.getElementById('db-sync-badge'), dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
       if (!badge || !dot || !text) return;
-
       text.innerText = label;
       if (status === 'connected') {
         badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60";
@@ -698,15 +506,56 @@
     try {
       firebase.initializeApp(firebaseConfig);
       rtdb = firebase.database();
+      auth = firebase.auth();
       isFirebaseReady = true;
     } catch (err) {
-      console.error("Firebase init failed:", err);
-      updateSyncStatus('error', 'DB Offline (Local Only)');
+      updateSyncStatus('error', 'DB Offline');
     }
 
-    // =========================================================================
-    // 2. APPLICATION STATE & DEFAULT DATA
-    // =========================================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error-box');
+      const btn = document.getElementById('login-submit-btn');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerText = 'Signing in...';
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          btn.disabled = false;
+          btn.innerText = 'Sign In';
+        })
+        .catch((error) => {
+          btn.disabled = false;
+          btn.innerText = 'Sign In';
+          errBox.innerText = error.message || 'Invalid email or password.';
+          errBox.classList.remove('hidden');
+        });
+    }
+
+    function handleLogout() {
+      if (auth) auth.signOut();
+    }
+
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        const gate = document.getElementById('auth-gate');
+        const shell = document.getElementById('app-shell');
+        if (user) {
+          gate.classList.add('hidden');
+          shell.classList.remove('hidden');
+          shell.classList.add('flex');
+          initRealtimeListener();
+        } else {
+          shell.classList.add('hidden');
+          shell.classList.remove('flex');
+          gate.classList.remove('hidden');
+        }
+      });
+    }
+
     const DEFAULT_MASTER = [
       { code: "AU6514", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
       { code: "VP1601S", cleaner: "FLORENCE", address: "", bedrooms: "", parking: "" },
@@ -730,13 +579,7 @@
 
     function normalizeMasterDB(list) {
       if (!Array.isArray(list)) return [];
-      return list.map(item => ({
-        code: item.code || "",
-        cleaner: item.cleaner || "FLORENCE",
-        address: item.address || "",
-        bedrooms: item.bedrooms || "",
-        parking: item.parking || ""
-      }));
+      return list.map(item => ({ code: item.code || "", cleaner: item.cleaner || "FLORENCE", address: item.address || "", bedrooms: item.bedrooms || "", parking: item.parking || "" }));
     }
 
     function normalizeSchedules(rawSchedules) {
@@ -744,11 +587,8 @@
       if (!rawSchedules || typeof rawSchedules !== 'object') return clean;
       Object.keys(rawSchedules).forEach(dateKey => {
         const val = rawSchedules[dateKey];
-        if (Array.isArray(val)) {
-          clean[dateKey] = val.filter(Boolean);
-        } else if (val && typeof val === 'object') {
-          clean[dateKey] = Object.values(val).filter(Boolean);
-        }
+        if (Array.isArray(val)) clean[dateKey] = val.filter(Boolean);
+        else if (val && typeof val === 'object') clean[dateKey] = Object.values(val).filter(Boolean);
       });
       return clean;
     }
@@ -756,99 +596,56 @@
     state.masterDB = normalizeMasterDB(state.masterDB);
 
     function toLocalISO(d) {
-      return d.getFullYear() + '-' +
-        String(d.getMonth() + 1).padStart(2, '0') + '-' +
-        String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
     function addDaysToISO(dateStr, daysToAdd) {
       const [y, m, d] = dateStr.split('-').map(Number);
-      const nextDate = new Date(y, m - 1, d + daysToAdd);
-      return toLocalISO(nextDate);
+      return toLocalISO(new Date(y, m - 1, d + daysToAdd));
     }
 
     function saveState(skipCloudPush = false) {
       localStorage.setItem('masterDB', JSON.stringify(state.masterDB));
       localStorage.setItem('schedules', JSON.stringify(state.schedules));
       updateMasterCount();
-
-      if (isFirebaseReady && rtdb && !skipCloudPush && !isRemoteSyncing) {
+      if (isFirebaseReady && rtdb && auth && auth.currentUser && !skipCloudPush && !isRemoteSyncing) {
         updateSyncStatus('syncing', 'Saving...');
         rtdb.ref('cleanerScheduleManager').set({
           masterDB: state.masterDB,
           schedules: state.schedules,
           updatedAt: firebase.database.ServerValue.TIMESTAMP
-        }).then(() => {
-          updateSyncStatus('connected', 'Cloud Synced');
-        }).catch((err) => {
-          console.error("Firebase write error:", err);
-          if (err.code === 'PERMISSION_DENIED') {
-            updateSyncStatus('error', 'Rules Expired / Denied');
-            showToast("Permission Denied", "Set .read and .write to true in Firebase Rules.");
-          } else {
-            updateSyncStatus('error', 'Sync Failed');
-          }
-        });
+        }).then(() => updateSyncStatus('connected', 'Cloud Synced'))
+          .catch(() => updateSyncStatus('error', 'Sync Failed'));
       }
     }
 
-    // =========================================================================
-    // 3. REAL-TIME FIREBASE LISTENER (Cross-Device Sync)
-    // =========================================================================
     function initRealtimeListener() {
-      if (!isFirebaseReady || !rtdb) return;
+      if (!isFirebaseReady || !rtdb || listenerAttached) return;
+      listenerAttached = true;
 
       rtdb.ref('.info/connected').on('value', (snap) => {
-        if (snap.val() === true) {
-          updateSyncStatus('connected', 'Cloud Synced');
-        } else {
-          updateSyncStatus('syncing', 'Reconnecting...');
-        }
+        updateSyncStatus(snap.val() === true ? 'connected' : 'syncing', snap.val() === true ? 'Cloud Synced' : 'Reconnecting...');
       });
 
       rtdb.ref('cleanerScheduleManager').on('value', (snapshot) => {
         const remoteData = snapshot.val();
-
-        if (!remoteData) {
-          saveState(false);
-          return;
-        }
-
+        if (!remoteData) { saveState(false); return; }
         isRemoteSyncing = true;
         try {
           if (remoteData.masterDB) {
-            state.masterDB = normalizeMasterDB(
-              Array.isArray(remoteData.masterDB) ? remoteData.masterDB : Object.values(remoteData.masterDB)
-            );
+            state.masterDB = normalizeMasterDB(Array.isArray(remoteData.masterDB) ? remoteData.masterDB : Object.values(remoteData.masterDB));
           }
           state.schedules = normalizeSchedules(remoteData.schedules);
-
           saveState(true);
-
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
-          const isEditingField = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
-
-          if (!isEditingField) {
-            renderMasterDB();
-            renderWeeklyView();
-            render15DayView();
-            renderDailyView();
-            if (!document.getElementById('manage-modal').classList.contains('hidden')) {
-              loadModalDateEntries();
-            }
+          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+            renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
+            if (!document.getElementById('manage-modal').classList.contains('hidden')) loadModalDateEntries();
           }
         } finally {
           isRemoteSyncing = false;
         }
-      }, (err) => {
-        console.error("Firebase read error:", err);
-        if (err.code === 'PERMISSION_DENIED') {
-          updateSyncStatus('error', 'Rules Expired / Denied');
-          showToast("Database Locked", "Update your Firebase Realtime Database rules to true.");
-        } else {
-          updateSyncStatus('error', 'Read Error');
-        }
-      });
+      }, () => updateSyncStatus('error', 'Permission Denied'));
     }
 
     function showToast(title, message) {
@@ -857,20 +654,15 @@
       document.getElementById('toast-message').innerText = message;
       toast.classList.remove('translate-y-[-200%]', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
-      setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-[-200%]', 'opacity-0');
-      }, 3500);
+      setTimeout(() => { toast.classList.remove('translate-y-0', 'opacity-100'); toast.classList.add('translate-y-[-200%]', 'opacity-0'); }, 3500);
     }
 
     function exportBackupData() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `schedule_backup_${toLocalISO(new Date())}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `schedule_backup_${toLocalISO(new Date())}.json`);
+      document.body.appendChild(a); a.click(); a.remove();
     }
 
     function importBackupData(event) {
@@ -883,16 +675,10 @@
           if (imported.masterDB && imported.schedules) {
             state.masterDB = normalizeMasterDB(imported.masterDB);
             state.schedules = normalizeSchedules(imported.schedules);
-            saveState();
-            renderMasterDB();
-            renderWeeklyView();
-            render15DayView();
-            renderDailyView();
-            showToast("Imported", "Backup restored and synced to Firebase.");
+            saveState(); renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
+            showToast("Imported", "Backup restored and synced.");
           }
-        } catch (err) {
-          console.error("Error reading file.", err);
-        }
+        } catch (err) {}
       };
       reader.readAsText(file);
     }
@@ -900,116 +686,71 @@
     function copyListFromElement(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
-
-      const unitDivs = container.querySelectorAll('.unit-text');
       let textToCopy = [];
-
-      unitDivs.forEach(div => {
-        let unitText = div.getAttribute('data-unit-clean') || div.innerText.replace(/\s+/g, ' ').trim();
-        if (unitText) textToCopy.push(unitText);
+      container.querySelectorAll('.unit-text').forEach(div => {
+        let t = div.getAttribute('data-unit-clean') || div.innerText.replace(/\s+/g, ' ').trim();
+        if (t) textToCopy.push(t);
       });
-
-      if (textToCopy.length === 0) return;
-
-      navigator.clipboard.writeText(textToCopy.join('\n')).catch(err => {
-        console.error("Copy failed: ", err);
-      });
+      if (textToCopy.length > 0) navigator.clipboard.writeText(textToCopy.join('\n')).catch(() => {});
     }
 
     function copyDailyCleanerSection(cleaner, type) {
       const picker = document.getElementById('daily-date-picker')._flatpickr;
       const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
       if (!date || !state.schedules[date]) return;
-
       const items = state.schedules[date].filter(i => i.cleaner === cleaner && i.type === type);
-      let textToCopy = [];
-
-      items.forEach(item => {
-        const parsed = formatUnitText(item.raw || item.formatted || item.unit, item.type === 'CHECKIN');
-        let cleanText = parsed.raw.replace(/\s+/g, ' ').trim();
-        if (cleanText) textToCopy.push(cleanText);
-      });
-
-      if (textToCopy.length === 0) return;
-
-      navigator.clipboard.writeText(textToCopy.join('\n')).catch(err => {
-        console.error("Copy failed: ", err);
-      });
+      let textToCopy = items.map(item => formatUnitText(item.raw || item.formatted || item.unit, item.type === 'CHECKIN').raw.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      if (textToCopy.length > 0) navigator.clipboard.writeText(textToCopy.join('\n')).catch(() => {});
     }
 
-    function updateMasterCount() {
-      document.getElementById('master-count').innerText = state.masterDB.length;
-    }
+    function updateMasterCount() { document.getElementById('master-count').innerText = state.masterDB.length; }
 
     function switchTab(tab) {
       ['master', 'daily', 'weekly', 'fifteen'].forEach(t => {
-        const el = document.getElementById(`view-${t}`);
-        if(el) el.classList.add('hidden');
-        const tabBtn = document.getElementById(`tab-${t}`);
-        if(tabBtn) tabBtn.className = "py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all";
+        const el = document.getElementById(`view-${t}`); if (el) el.classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`); if (btn) btn.className = "py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all";
       });
-      
       document.getElementById(`view-${tab}`).classList.remove('hidden');
       document.getElementById(`tab-${tab}`).className = "py-1.5 px-4 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 shadow-sm transition-all";
-
-      if(tab === 'master') renderMasterDB();
-      if(tab === 'daily') renderDailyView();
-      if(tab === 'weekly') renderWeeklyView();
-      if(tab === 'fifteen') render15DayView();
+      if (tab === 'master') renderMasterDB();
+      if (tab === 'daily') renderDailyView();
+      if (tab === 'weekly') renderWeeklyView();
+      if (tab === 'fifteen') render15DayView();
     }
 
-    // --- QUICK STEP NAVIGATION FUNCTIONS ---
-    function stepDailyDate(offsetDays) {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      if (!picker) return;
-      const current = picker.selectedDates.length > 0 ? picker.selectedDates[0] : new Date();
-      const next = new Date(current.getFullYear(), current.getMonth(), current.getDate() + offsetDays);
-      picker.setDate(next, true);
+    function stepDailyDate(offset) {
+      const p = document.getElementById('daily-date-picker')._flatpickr; if (!p) return;
+      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
+      p.setDate(new Date(c.getFullYear(), c.getMonth(), c.getDate() + offset), true);
     }
 
-    function stepWeeklyDate(offsetWeeks) {
-      const picker = document.getElementById('weekly-picker')._flatpickr;
-      if (!picker) return;
-      const current = picker.selectedDates.length > 0 ? picker.selectedDates[0] : new Date();
-      const next = new Date(current.getFullYear(), current.getMonth(), current.getDate() + (offsetWeeks * 7));
-      picker.setDate(next, true);
+    function stepWeeklyDate(offset) {
+      const p = document.getElementById('weekly-picker')._flatpickr; if (!p) return;
+      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
+      p.setDate(new Date(c.getFullYear(), c.getMonth(), c.getDate() + (offset * 7)), true);
     }
 
-    function stepFifteenMonth(offsetMonths) {
-      const picker = document.getElementById('fifteen-month-picker')._flatpickr;
-      if (!picker) return;
-      const current = picker.selectedDates.length > 0 ? picker.selectedDates[0] : new Date();
-      const next = new Date(current.getFullYear(), current.getMonth() + offsetMonths, 1);
-      picker.setDate(next, true);
+    function stepFifteenMonth(offset) {
+      const p = document.getElementById('fifteen-month-picker')._flatpickr; if (!p) return;
+      const c = p.selectedDates.length > 0 ? p.selectedDates[0] : new Date();
+      p.setDate(new Date(c.getFullYear(), c.getMonth() + offset, 1), true);
     }
 
-    // --- LINKED CHECK-OUT HELPERS ---
     function removeLinkedCheckout(checkInDate, checkInItem) {
       if (!checkInItem || checkInItem.type !== 'CHECKIN') return;
-
       let removed = false;
       Object.keys(state.schedules).forEach(dKey => {
-        const beforeLen = state.schedules[dKey].length;
+        const before = state.schedules[dKey].length;
         state.schedules[dKey] = state.schedules[dKey].filter(entry => entry.linkedCheckInId !== checkInItem.id);
-        if (state.schedules[dKey].length < beforeLen) {
-          removed = true;
-        }
+        if (state.schedules[dKey].length < before) removed = true;
       });
-
       if (!removed) {
         const parsed = formatUnitText(checkInItem.raw || checkInItem.formatted || checkInItem.unit, true);
         if (parsed.nights > 0) {
-          const expectedCheckoutDate = addDaysToISO(checkInDate, parsed.nights);
-          if (state.schedules[expectedCheckoutDate]) {
-            const idx = state.schedules[expectedCheckoutDate].findIndex(entry =>
-              entry.type === 'CHECKOUT' &&
-              entry.unit === checkInItem.unit &&
-              entry.cleaner === checkInItem.cleaner &&
-              !entry.linkedCheckInId
-            );
-            if (idx !== -1) {
-              state.schedules[expectedCheckoutDate].splice(idx, 1);
-            }
+          const expDate = addDaysToISO(checkInDate, parsed.nights);
+          if (state.schedules[expDate]) {
+            const idx = state.schedules[expDate].findIndex(e => e.type === 'CHECKOUT' && e.unit === checkInItem.unit && e.cleaner === checkInItem.cleaner && !e.linkedCheckInId);
+            if (idx !== -1) state.schedules[expDate].splice(idx, 1);
           }
         }
       }
@@ -1017,37 +758,20 @@
 
     function createLinkedCheckout(checkInDate, checkInItem, nightsCount) {
       if (!checkInItem || checkInItem.type !== 'CHECKIN' || !nightsCount || nightsCount <= 0) return;
-
       const checkoutDate = addDaysToISO(checkInDate, nightsCount);
       if (!state.schedules[checkoutDate]) state.schedules[checkoutDate] = [];
-
       const coParsed = formatUnitText(checkInItem.unit, false);
-      state.schedules[checkoutDate].push({
-        id: Date.now() + Math.random(),
-        linkedCheckInId: checkInItem.id,
-        raw: coParsed.raw,
-        unit: checkInItem.unit,
-        formatted: coParsed.formatted,
-        cleaner: checkInItem.cleaner,
-        type: 'CHECKOUT',
-        checked: false,
-        lastCode: '',
-        newCode: '',
-        notes: ''
-      });
+      state.schedules[checkoutDate].push({ id: Date.now() + Math.random(), linkedCheckInId: checkInItem.id, raw: coParsed.raw, unit: checkInItem.unit, formatted: coParsed.formatted, cleaner: checkInItem.cleaner, type: 'CHECKOUT', checked: false, lastCode: '', newCode: '', notes: '' });
     }
 
     function openManageModal() {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const today = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : toLocalISO(new Date());
-      modalPicker.setDate(today, true);
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      modalPicker.setDate(p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : toLocalISO(new Date()), true);
       document.getElementById('manage-modal').classList.remove('hidden');
       loadModalDateEntries();
     }
 
-    function closeManageModal() {
-      document.getElementById('manage-modal').classList.add('hidden');
-    }
+    function closeManageModal() { document.getElementById('manage-modal').classList.add('hidden'); }
 
     function loadModalDateEntries() {
       const date = modalPicker.selectedDates.length > 0 ? toLocalISO(modalPicker.selectedDates[0]) : document.getElementById('modal-date-picker').value;
@@ -1055,28 +779,13 @@
       const type = document.getElementById('modal-type-select').value;
       const container = document.getElementById('modal-entries-list');
       container.innerHTML = '';
-
-      if (!date || !state.schedules[date]) {
-        container.innerHTML = `<p class="text-xs text-slate-500 italic">No entries for this date.</p>`;
-        return;
-      }
-
+      if (!date || !state.schedules[date]) { container.innerHTML = `<p class="text-xs text-slate-500 italic">No entries for this date.</p>`; return; }
       const items = state.schedules[date].filter(i => i.cleaner === cleaner && i.type === type);
-      if (items.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 italic">No entries for this date.</p>`;
-        return;
-      }
-
+      if (items.length === 0) { container.innerHTML = `<p class="text-xs text-slate-500 italic">No entries for this date.</p>`; return; }
       items.forEach(item => {
         const div = document.createElement('div');
         div.className = "flex justify-between items-center bg-slate-950 p-2 rounded-lg border border-slate-800 text-xs";
-        div.innerHTML = `
-          <span class="font-bold text-slate-200">${item.raw || item.unit}</span>
-          <div class="flex gap-2">
-            <button onclick="editModalItem('${date}', ${item.id})" class="px-2 py-1 bg-cyan-950/70 text-cyan-300 hover:bg-cyan-900 rounded font-semibold border border-cyan-800/60">Edit / Tag</button>
-            <button onclick="deleteScheduleItem('${date}', ${item.id}); loadModalDateEntries();" class="px-2 py-1 bg-rose-950 text-rose-300 hover:bg-rose-900 rounded font-semibold border border-rose-800">Delete</button>
-          </div>
-        `;
+        div.innerHTML = `<span class="font-bold text-slate-200">${item.raw || item.unit}</span><div class="flex gap-2"><button onclick="editModalItem('${date}', ${item.id})" class="px-2 py-1 bg-cyan-950/70 text-cyan-300 rounded font-semibold border border-cyan-800/60">Edit / Tag</button><button onclick="deleteScheduleItem('${date}', ${item.id}); loadModalDateEntries();" class="px-2 py-1 bg-rose-950 text-rose-300 rounded font-semibold border border-rose-800">Delete</button></div>`;
         container.appendChild(div);
       });
     }
@@ -1086,77 +795,35 @@
       const cleaner = document.getElementById('modal-cleaner-select').value;
       const type = document.getElementById('modal-type-select').value;
       const val = document.getElementById('modal-add-input').value.trim();
-
       if (!date || !val) return;
-
       const parsed = formatUnitText(val, type === 'CHECKIN');
       const unitOnly = parsed.raw.split(' ')[0];
       if (!state.schedules[date]) state.schedules[date] = [];
-
-      const newEntry = {
-        id: Date.now() + Math.random(),
-        raw: parsed.raw,
-        unit: unitOnly,
-        formatted: parsed.formatted,
-        cleaner,
-        type,
-        checked: false,
-        lastCode: '',
-        newCode: '',
-        notes: ''
-      };
-
+      const newEntry = { id: Date.now() + Math.random(), raw: parsed.raw, unit: unitOnly, formatted: parsed.formatted, cleaner, type, checked: false, lastCode: '', newCode: '', notes: '' };
       state.schedules[date].push(newEntry);
-
-      if (type === 'CHECKIN' && parsed.nights > 0) {
-        createLinkedCheckout(date, newEntry, parsed.nights);
-      }
-
+      if (type === 'CHECKIN' && parsed.nights > 0) createLinkedCheckout(date, newEntry, parsed.nights);
       saveState();
       document.getElementById('modal-add-input').value = '';
-      loadModalDateEntries();
-      renderWeeklyView();
-      render15DayView();
-      renderDailyView();
+      loadModalDateEntries(); renderWeeklyView(); render15DayView(); renderDailyView();
     }
 
     function editModalItem(date, id) {
       const item = state.schedules[date].find(i => i.id === id);
       if (!item) return;
-
-      const currentRaw = item.raw || item.unit;
-      const val = prompt("Update unit entry:", currentRaw);
+      const val = prompt("Update unit entry:", item.raw || item.unit);
       if (!val) return;
-
-      if (item.type === 'CHECKIN') {
-        removeLinkedCheckout(date, item);
-      }
-
+      if (item.type === 'CHECKIN') removeLinkedCheckout(date, item);
       const parsed = formatUnitText(val, item.type === 'CHECKIN');
-      item.raw = parsed.raw;
-      item.unit = parsed.raw.split(' ')[0];
-      item.formatted = parsed.formatted;
-
-      if (item.type === 'CHECKIN' && parsed.nights > 0) {
-        createLinkedCheckout(date, item, parsed.nights);
-        showToast("Updated", `Check-out synced to ${parsed.nights} night(s).`);
-      } else if (item.type === 'CHECKIN') {
-        showToast("Updated", "Linked check-out removed (no nights set).");
-      }
-
-      saveState();
-      loadModalDateEntries();
-      renderWeeklyView();
-      render15DayView();
-      renderDailyView();
+      item.raw = parsed.raw; item.unit = parsed.raw.split(' ')[0]; item.formatted = parsed.formatted;
+      if (item.type === 'CHECKIN' && parsed.nights > 0) createLinkedCheckout(date, item, parsed.nights);
+      saveState(); loadModalDateEntries(); renderWeeklyView(); render15DayView(); renderDailyView();
     }
 
     function switch15Cleaner(cleaner) {
       document.getElementById('fifteen-flo-section').classList.toggle('hidden', cleaner !== 'FLORENCE');
       document.getElementById('fifteen-yang-section').classList.toggle('hidden', cleaner !== 'YANG');
-      
-      document.getElementById('fifteen-tab-flo').className = cleaner === 'FLORENCE' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-sm' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
-      document.getElementById('fifteen-tab-yang').className = cleaner === 'YANG' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-cyan-600 text-white shadow-sm' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
+      document.getElementById('fifteen-tab-flo').className = cleaner === 'FLORENCE' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
+      document.getElementById('fifteen-tab-yang').className = cleaner === 'YANG' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-cyan-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
     }
 
     function sort15DayAlphabetical() {
@@ -1164,36 +831,24 @@
       if (!monthVal) return;
       const [year, month] = monthVal.split('-');
       const totalDays = new Date(year, month, 0).getDate();
-
       for (let d = 1; d <= totalDays; d++) {
-        const dateStr = `${year}-${month}-${String(d).padStart(2, '0')}`;
-        if (state.schedules[dateStr]) {
-          state.schedules[dateStr].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
-        }
+        const ds = `${year}-${month}-${String(d).padStart(2, '0')}`;
+        if (state.schedules[ds]) state.schedules[ds].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
       }
-      saveState();
-      render15DayView();
-      showToast("Sorted", "15-Day view sorted alphabetically A-Z.");
+      saveState(); render15DayView(); showToast("Sorted", "15-Day view sorted A-Z.");
     }
 
     function sortWeeklyAlphabetical() {
       const anchor = document.getElementById('weekly-picker').value || toLocalISO(new Date());
-      const weekDates = getWeekDates(anchor);
-
-      weekDates.forEach(dateStr => {
-        if (state.schedules[dateStr]) {
-          state.schedules[dateStr].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
-        }
+      getWeekDates(anchor).forEach(ds => {
+        if (state.schedules[ds]) state.schedules[ds].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
       });
-      saveState();
-      renderWeeklyView();
-      showToast("Sorted", "Weekly view sorted alphabetically A-Z.");
+      saveState(); renderWeeklyView(); showToast("Sorted", "Weekly view sorted A-Z.");
     }
 
     function render15DayView() {
       const monthVal = document.getElementById('fifteen-month-picker').value;
-      if(!monthVal) return;
-
+      if (!monthVal) return;
       const [year, month] = monthVal.split('-');
       const monthName = new Date(year, month - 1).toLocaleString('en-US', { month: 'long' }).toUpperCase();
       const totalDays = new Date(year, month, 0).getDate();
@@ -1204,14 +859,10 @@
       document.getElementById('label-yang-15a').innerText = `${monthName} 1-15 CLEANING A (YANG)`;
       document.getElementById('label-yang-15b').innerText = `${monthName} 16-${totalDays} CLEANING B (YANG)`;
 
-      let lsCounts = {};
-      let rsCounts = {};
-      let suCounts = {};
-
+      let lsCounts = {}, rsCounts = {}, suCounts = {};
       for (let d = 1; d <= totalDays; d++) {
-        const dateStr = `${year}-${month}-${String(d).padStart(2, '0')}`;
-        const dayItems = state.schedules[dateStr] || [];
-        dayItems.forEach(item => {
+        const ds = `${year}-${month}-${String(d).padStart(2, '0')}`;
+        (state.schedules[ds] || []).forEach(item => {
           if (item.type === 'CHECKOUT') {
             const parsed = formatUnitText(item.raw || item.formatted || item.unit, false);
             if (parsed.tag === 'LS') lsCounts[item.unit] = (lsCounts[item.unit] || 0) + 1;
@@ -1221,19 +872,10 @@
         });
       }
 
-      const summaryLS = document.getElementById('summary-ls-list');
-      const summaryRS = document.getElementById('summary-rs-list');
-      const summarySU = document.getElementById('summary-su-list');
-      summaryLS.innerHTML = '';
-      summaryRS.innerHTML = '';
-      summarySU.innerHTML = '';
-
       const renderSummaryItems = (countObj, container) => {
+        container.innerHTML = '';
         const keys = Object.keys(countObj);
-        if (keys.length === 0) {
-          container.innerHTML = `<span class="text-slate-500 italic font-normal">None</span>`;
-          return;
-        }
+        if (keys.length === 0) { container.innerHTML = `<span class="text-slate-500 italic font-normal">None</span>`; return; }
         keys.forEach(unit => {
           const row = document.createElement('div');
           row.className = "flex items-center gap-1.5";
@@ -1242,40 +884,30 @@
         });
       };
 
-      renderSummaryItems(lsCounts, summaryLS);
-      renderSummaryItems(rsCounts, summaryRS);
-      renderSummaryItems(suCounts, summarySU);
+      renderSummaryItems(lsCounts, document.getElementById('summary-ls-list'));
+      renderSummaryItems(rsCounts, document.getElementById('summary-rs-list'));
+      renderSummaryItems(suCounts, document.getElementById('summary-su-list'));
 
       const fillGrid = (gridId, startDay, endDay, cleaner) => {
         const container = document.getElementById(gridId);
         container.innerHTML = '';
-
         const frag = document.createDocumentFragment();
-
-        for(let d = startDay; d <= endDay; d++) {
-          const dateStr = `${year}-${month}-${String(d).padStart(2, '0')}`;
+        for (let d = startDay; d <= endDay; d++) {
+          const ds = `${year}-${month}-${String(d).padStart(2, '0')}`;
           const dateObj = new Date(year, month - 1, d);
-          const shortWeekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-          const shortMon = dateObj.toLocaleDateString('en-US', { month: 'numeric' });
-          const dayNum = String(d).padStart(2, '0');
-          const dayLabel = `${shortWeekday} ${shortMon}/${dayNum}`;
-
-          const items = (state.schedules[dateStr] || []).filter(i => i.cleaner === cleaner && i.type === 'CHECKOUT');
+          const dayLabel = `${dateObj.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()} ${dateObj.toLocaleDateString('en-US', { month: 'numeric' })}/${String(d).padStart(2, '0')}`;
+          const items = (state.schedules[ds] || []).filter(i => i.cleaner === cleaner && i.type === 'CHECKOUT');
           const count = items.length;
-          const badgeClass = count > 0 ? 'count-pill' : 'count-pill-zero';
-
           const col = document.createElement('div');
           col.className = "px-0.5 py-1.5 space-y-1.5 border-r border-b border-slate-800 w-full overflow-hidden min-w-0";
-          col.innerHTML = `<div class="font-bold text-[10px] text-cyan-200 border-b border-slate-800 pb-1 mb-1 text-center no-copy bg-slate-950/90 rounded py-1.5 tracking-tight whitespace-nowrap overflow-hidden flex items-center justify-center">${dayLabel}<span class="${badgeClass}">${count}</span></div>`;
-
+          col.innerHTML = `<div class="font-bold text-[10px] text-cyan-200 border-b border-slate-800 pb-1 mb-1 text-center no-copy bg-slate-950/90 rounded py-1.5 whitespace-nowrap overflow-hidden flex items-center justify-center">${dayLabel}<span class="${count > 0 ? 'count-pill' : 'count-pill-zero'}">${count}</span></div>`;
           items.forEach(item => {
             const parsed = formatUnitText(item.raw || item.formatted || item.unit, false);
             const row = document.createElement('div');
-            row.className = "bg-slate-950 px-1 py-1.5 rounded-md border border-slate-800 shadow-2xs flex justify-center items-center my-0.5 w-full";
+            row.className = "bg-slate-950 px-1 py-1.5 rounded-md border border-slate-800 flex justify-center items-center my-0.5 w-full";
             row.innerHTML = `<div class="unit-text ${cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" data-unit-clean="${parsed.raw}">${parsed.formatted}</div>`;
             col.appendChild(row);
           });
-
           frag.appendChild(col);
         }
         container.appendChild(frag);
@@ -1289,168 +921,79 @@
 
     function updateMasterField(code, field, value) {
       const match = state.masterDB.find(m => m.code === code);
-      if (match) {
-        match[field] = value;
-        clearTimeout(fieldSyncTimer);
-        fieldSyncTimer = setTimeout(() => saveState(), 350);
-      }
+      if (match) { match[field] = value; clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 350); }
     }
 
     function checkNoneStyle(input) {
-      if (input.value.trim().toUpperCase() === 'NONE') {
-        input.classList.add('input-none-red');
-      } else {
-        input.classList.remove('input-none-red');
-      }
+      if (input.value.trim().toUpperCase() === 'NONE') input.classList.add('input-none-red');
+      else input.classList.remove('input-none-red');
     }
 
     function renderMasterDB() {
       const florenceList = document.getElementById('florence-master-list');
       const yangList = document.getElementById('yang-master-list');
-      florenceList.innerHTML = '';
-      yangList.innerHTML = '';
-
+      florenceList.innerHTML = ''; yangList.innerHTML = '';
       const sortOrder = document.getElementById('master-sort-order').value;
       const searchQuery = document.getElementById('master-search-input').value.trim().toUpperCase();
-      
-      let filteredDB = state.masterDB.filter(item => {
-        if (!searchQuery) return true;
-        return item.code.toUpperCase().includes(searchQuery);
-      });
-
-      let sortedDB = [...filteredDB].sort((a, b) => {
-        if (sortOrder === 'AZ') {
-          return a.code.localeCompare(b.code);
-        } else {
-          return b.code.localeCompare(a.code);
-        }
-      });
-
-      const floFrag = document.createDocumentFragment();
-      const yangFrag = document.createDocumentFragment();
-
-      sortedDB.forEach((item) => {
-        const originalIndex = state.masterDB.findIndex(m => m.code === item.code);
+      let filtered = state.masterDB.filter(item => !searchQuery || item.code.toUpperCase().includes(searchQuery));
+      let sorted = [...filtered].sort((a, b) => sortOrder === 'AZ' ? a.code.localeCompare(b.code) : b.code.localeCompare(a.code));
+      const floFrag = document.createDocumentFragment(), yangFrag = document.createDocumentFragment();
+      sorted.forEach(item => {
+        const origIdx = state.masterDB.findIndex(m => m.code === item.code);
         const li = document.createElement('li');
-        li.className = "glass-card p-3 rounded-xl border border-slate-800 space-y-2 shadow-2xs unit-row-container";
-
-        const isBedroomsNone = (item.bedrooms || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : '';
-        const isParkingNone = (item.parking || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : '';
-
+        li.className = "glass-card p-3 rounded-xl border border-slate-800 space-y-2 unit-row-container";
         li.innerHTML = `
           <div class="flex justify-between items-center">
             <div class="unit-text ${item.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" style="justify-content: flex-start !important;" data-unit-clean="${item.code}">${item.code}</div>
-            <button onclick="deleteMasterUnit(${originalIndex})" class="no-copy text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 bg-rose-950/60 rounded border border-rose-900">
-              Clear
-            </button>
+            <button onclick="deleteMasterUnit(${origIdx})" class="no-copy text-xs text-rose-400 font-semibold px-2 py-1 bg-rose-950/60 rounded border border-rose-900">Clear</button>
           </div>
           <div class="space-y-1.5 text-xs">
-            <div>
-              <label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Full Address:</label>
-              <input type="text" value="${item.address || ''}" oninput="updateMasterField('${item.code}', 'address', this.value)" placeholder="Enter full address..." class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium">
-            </div>
+            <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Full Address:</label><input type="text" value="${item.address || ''}" oninput="updateMasterField('${item.code}', 'address', this.value)" placeholder="Enter full address..." class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium"></div>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Bedrooms:</label>
-                <input type="text" value="${item.bedrooms || ''}" oninput="updateMasterField('${item.code}', 'bedrooms', this.value); checkNoneStyle(this);" placeholder="e.g. 2 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${isBedroomsNone}">
-              </div>
-              <div>
-                <label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Parking:</label>
-                <input type="text" value="${item.parking || ''}" oninput="updateMasterField('${item.code}', 'parking', this.value); checkNoneStyle(this);" placeholder="e.g. Slot 4 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${isParkingNone}">
-              </div>
+              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Bedrooms:</label><input type="text" value="${item.bedrooms || ''}" oninput="updateMasterField('${item.code}', 'bedrooms', this.value); checkNoneStyle(this);" placeholder="e.g. 2 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.bedrooms || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
+              <div><label class="block font-bold text-slate-400 text-[10px] uppercase mb-0.5">Parking:</label><input type="text" value="${item.parking || ''}" oninput="updateMasterField('${item.code}', 'parking', this.value); checkNoneStyle(this);" placeholder="e.g. Slot 4 or NONE" class="w-full px-2.5 py-1.5 border border-slate-700 rounded-lg bg-slate-950 text-slate-100 text-xs font-medium ${(item.parking || '').trim().toUpperCase() === 'NONE' ? 'input-none-red' : ''}"></div>
             </div>
-          </div>
-        `;
-        if (item.cleaner === 'FLORENCE') floFrag.appendChild(li);
-        else yangFrag.appendChild(li);
+          </div>`;
+        if (item.cleaner === 'FLORENCE') floFrag.appendChild(li); else yangFrag.appendChild(li);
       });
-
-      florenceList.appendChild(floFrag);
-      yangList.appendChild(yangFrag);
-      updateMasterCount();
+      florenceList.appendChild(floFrag); yangList.appendChild(yangFrag); updateMasterCount();
     }
 
     function addMasterUnit() {
       if (state.masterDB.length >= 60) return;
       const codeInput = document.getElementById('new-unit-code');
-      const cleanerInput = document.getElementById('new-unit-cleaner');
       const code = codeInput.value.trim().toUpperCase();
-
-      if (!code) return;
-      if (state.masterDB.some(m => m.code === code)) return;
-
-      state.masterDB.push({ code, cleaner: cleanerInput.value, address: "", bedrooms: "", parking: "" });
-      saveState();
-      codeInput.value = '';
-      renderMasterDB();
+      if (!code || state.masterDB.some(m => m.code === code)) return;
+      state.masterDB.push({ code, cleaner: document.getElementById('new-unit-cleaner').value, address: "", bedrooms: "", parking: "" });
+      saveState(); codeInput.value = ''; renderMasterDB();
     }
 
-    function deleteMasterUnit(idx) {
-      state.masterDB.splice(idx, 1);
-      saveState();
-      renderMasterDB();
-    }
+    function deleteMasterUnit(idx) { state.masterDB.splice(idx, 1); saveState(); renderMasterDB(); }
 
     function clearMasterDB() {
-      if (confirm("Are you sure you want to clear the entire Master Database?")) {
-        state.masterDB = [];
-        saveState();
-        renderMasterDB();
-      }
+      if (confirm("Clear the entire Master Database?")) { state.masterDB = []; saveState(); renderMasterDB(); }
     }
 
     function formatUnitText(rawStr, isCheckIn = false) {
       let cleanStr = (rawStr || '').replace(/<[^>]*>/g, '').trim();
       let parts = cleanStr.split(/\s+/);
-      
-      let unit = parts[0] || '';
-      let tagOrPlatformParts = [];
-      let nights = '';
-
+      let unit = parts[0] || '', tagOrPlatformParts = [], nights = '';
       for (let i = 1; i < parts.length; i++) {
-        let p = parts[i];
-        let pUpper = p.toUpperCase();
-        if (!isNaN(pUpper)) {
-          nights = pUpper;
-        } else if (pUpper.endsWith('N') && !isNaN(pUpper.slice(0, -1))) {
-          nights = pUpper.slice(0, -1);
-        } else {
-          tagOrPlatformParts.push(p);
-        }
+        let p = parts[i], pUpper = p.toUpperCase();
+        if (!isNaN(pUpper)) nights = pUpper;
+        else if (pUpper.endsWith('N') && !isNaN(pUpper.slice(0, -1))) nights = pUpper.slice(0, -1);
+        else tagOrPlatformParts.push(p);
       }
-
       let remainderText = tagOrPlatformParts.join(' ').trim().toUpperCase();
-
-      let tagHTML = '';
-      let rawTagString = '';
-
-      if (remainderText === 'BOOKING.COM') {
-        rawTagString = 'BOOKING.COM';
-        tagHTML = `<span class="tag-booking">BOOKING.COM</span>`;
-      } else if (remainderText === 'AIRBNB') {
-        rawTagString = 'AIRBNB';
-        tagHTML = `<span class="tag-airbnb">AIRBNB</span>`;
-      } else if (remainderText === 'LS') {
-        rawTagString = 'LS';
-        tagHTML = `<span class="tag-ls">LS</span>`;
-      } else if (remainderText === 'RS') {
-        rawTagString = 'RS';
-        tagHTML = `<span class="tag-rs">RS</span>`;
-      } else if (remainderText === 'SU') {
-        rawTagString = 'SU';
-        tagHTML = `<span class="tag-su">SU</span>`;
-      } else if (remainderText) {
-        rawTagString = remainderText;
-        tagHTML = `<span class="text-cyan-300 font-semibold text-[9px] px-1 py-0.5 bg-cyan-950/60 rounded border border-cyan-900/50">${remainderText}</span>`;
-      }
-
+      let tagHTML = '', rawTagString = '';
+      if (remainderText === 'BOOKING.COM') { rawTagString = 'BOOKING.COM'; tagHTML = `<span class="tag-booking">BOOKING.COM</span>`; }
+      else if (remainderText === 'AIRBNB') { rawTagString = 'AIRBNB'; tagHTML = `<span class="tag-airbnb">AIRBNB</span>`; }
+      else if (remainderText === 'LS') { rawTagString = 'LS'; tagHTML = `<span class="tag-ls">LS</span>`; }
+      else if (remainderText === 'RS') { rawTagString = 'RS'; tagHTML = `<span class="tag-rs">RS</span>`; }
+      else if (remainderText === 'SU') { rawTagString = 'SU'; tagHTML = `<span class="tag-su">SU</span>`; }
+      else if (remainderText) { rawTagString = remainderText; tagHTML = `<span class="text-cyan-300 font-semibold text-[9px] px-1 py-0.5 bg-cyan-950/60 rounded border border-cyan-900/50">${remainderText}</span>`; }
       let nightsHTML = (isCheckIn && nights) ? `<span class="tag-nights">${nights}N</span>` : '';
-      return { 
-        raw: `${unit} ${nights ? nights + 'N' : ''} ${rawTagString}`.trim(), 
-        formatted: `${unit} ${nightsHTML} ${tagHTML}`.trim(),
-        tag: remainderText,
-        nights: nights ? parseInt(nights, 10) : 0
-      };
+      return { raw: `${unit} ${nights ? nights + 'N' : ''} ${rawTagString}`.trim(), formatted: `${unit} ${nightsHTML} ${tagHTML}`.trim(), tag: remainderText, nights: nights ? parseInt(nights, 10) : 0 };
     }
 
     function getCleanerForUnit(unitCode) {
@@ -1461,101 +1004,51 @@
     function processInputLines(date, text, selectedType) {
       if (!date || !text.trim()) return;
       if (!state.schedules[date]) state.schedules[date] = [];
-
-      const lines = text.split('\n').filter(l => l.trim() !== '');
       let autoCheckoutCount = 0;
-      
-      lines.forEach(line => {
+      text.split('\n').filter(l => l.trim() !== '').forEach(line => {
         let actualType = selectedType;
-
         if (selectedType === 'BOTH') {
-          let parts = line.trim().split(/\s+/);
-          let hasNumber = false;
-          
+          let parts = line.trim().split(/\s+/), hasNum = false;
           for (let i = 1; i < parts.length; i++) {
             let p = parts[i].toUpperCase();
-            if (!isNaN(p) || (p.endsWith('N') && !isNaN(p.slice(0, -1)))) {
-              hasNumber = true;
-              break;
-            }
+            if (!isNaN(p) || (p.endsWith('N') && !isNaN(p.slice(0, -1)))) { hasNum = true; break; }
           }
-          
-          actualType = hasNumber ? 'CHECKIN' : 'CHECKOUT';
+          actualType = hasNum ? 'CHECKIN' : 'CHECKOUT';
         }
-
         const parsed = formatUnitText(line, actualType === 'CHECKIN');
         const unitOnly = parsed.raw.split(' ')[0];
-        const cleaner = getCleanerForUnit(unitOnly);
-
-        const newEntry = {
-          id: Date.now() + Math.random(),
-          raw: parsed.raw,
-          unit: unitOnly,
-          formatted: parsed.formatted,
-          cleaner,
-          type: actualType,
-          checked: false,
-          lastCode: '',
-          newCode: '',
-          notes: ''
-        };
-
+        const newEntry = { id: Date.now() + Math.random(), raw: parsed.raw, unit: unitOnly, formatted: parsed.formatted, cleaner: getCleanerForUnit(unitOnly), type: actualType, checked: false, lastCode: '', newCode: '', notes: '' };
         state.schedules[date].push(newEntry);
-
-        if (actualType === 'CHECKIN' && parsed.nights > 0) {
-          createLinkedCheckout(date, newEntry, parsed.nights);
-          autoCheckoutCount++;
-        }
+        if (actualType === 'CHECKIN' && parsed.nights > 0) { createLinkedCheckout(date, newEntry, parsed.nights); autoCheckoutCount++; }
       });
-
       saveState();
-      if (autoCheckoutCount > 0) {
-        showToast("Auto-Scheduled", `Added ${autoCheckoutCount} automatic check-out(s) based on nights.`);
-      }
+      if (autoCheckoutCount > 0) showToast("Auto-Scheduled", `Added ${autoCheckoutCount} automatic check-out(s).`);
     }
 
     function processDailyInput() {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
-      const type = document.getElementById('daily-entry-type').value;
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
       const text = document.getElementById('daily-input').value;
-
       if (!date || !text.trim()) return;
-      processInputLines(date, text, type);
-      
+      processInputLines(date, text, document.getElementById('daily-entry-type').value);
       document.getElementById('daily-input').value = '';
-      
-      renderDailyView();
-      renderWeeklyView();
-      render15DayView();
+      renderDailyView(); renderWeeklyView(); render15DayView();
     }
 
     function sortDailyAlphabetical() {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
       if (!date || !state.schedules[date]) return;
-
-      state.schedules[date].sort((a, b) => {
-        return (a.unit || '').localeCompare(b.unit || '');
-      });
-
-      saveState();
-      renderDailyView();
+      state.schedules[date].sort((a, b) => (a.unit || '').localeCompare(b.unit || ''));
+      saveState(); renderDailyView();
     }
 
     function deleteScheduleItem(date, id) {
-      if (state.schedules[date]) {
-        const targetItem = state.schedules[date].find(i => i.id === id);
-        if (targetItem && targetItem.type === 'CHECKIN') {
-          removeLinkedCheckout(date, targetItem);
-        }
-
-        state.schedules[date] = state.schedules[date].filter(i => i.id !== id);
-        saveState();
-        renderDailyView();
-        renderWeeklyView();
-        render15DayView();
-      }
+      if (!state.schedules[date]) return;
+      const target = state.schedules[date].find(i => i.id === id);
+      if (target && target.type === 'CHECKIN') removeLinkedCheckout(date, target);
+      state.schedules[date] = state.schedules[date].filter(i => i.id !== id);
+      saveState(); renderDailyView(); renderWeeklyView(); render15DayView();
     }
 
     function toggleCheckStatus(date, id, checkbox) {
@@ -1564,15 +1057,8 @@
       if (item) {
         item.checked = checkbox.checked;
         saveState();
-        
-        const containerDiv = checkbox.closest('.unit-row-container');
-        if (containerDiv) {
-          if (checkbox.checked) {
-            containerDiv.classList.add('opacity-40', 'line-through', 'bg-slate-950/50');
-          } else {
-            containerDiv.classList.remove('opacity-40', 'line-through', 'bg-slate-950/50');
-          }
-        }
+        const row = checkbox.closest('.unit-row-container');
+        if (row) row.classList.toggle('opacity-40', checkbox.checked);
       }
     }
 
@@ -1580,10 +1066,8 @@
       if (!state.schedules[date]) return;
       const item = state.schedules[date].find(i => i.id === id);
       if (item) {
-        item[field] = value;
-        renderDailyInspections(date);
-        clearTimeout(fieldSyncTimer);
-        fieldSyncTimer = setTimeout(() => saveState(), 350);
+        item[field] = value; renderDailyInspections(date);
+        clearTimeout(fieldSyncTimer); fieldSyncTimer = setTimeout(() => saveState(), 350);
       }
     }
 
@@ -1591,391 +1075,179 @@
       if (!state.schedules[date]) return;
       const item = state.schedules[date].find(i => i.id === id);
       if (item) {
-        if (type === 'checkout') {
-          item.lastCode = '';
-          item.notes = '';
-        } else if (type === 'checkin') {
-          item.newCode = '';
-          item.notes = '';
-        }
-        saveState();
-        renderDailyView();
+        if (type === 'checkout') item.lastCode = ''; else item.newCode = '';
+        item.notes = ''; saveState(); renderDailyView();
       }
     }
 
     function uncheckAllForCleaner(cleaner) {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
       if (!date || !state.schedules[date]) return;
-
-      state.schedules[date].forEach(item => {
-        if (item.cleaner === cleaner) {
-          item.checked = false;
-        }
-      });
-
-      saveState();
-      renderDailyView();
+      state.schedules[date].forEach(i => { if (i.cleaner === cleaner) i.checked = false; });
+      saveState(); renderDailyView();
     }
 
     function extractInspectionNote(notesStr) {
       if (!notesStr) return null;
-      const parts = notesStr.split('|');
-      for (const part of parts) {
+      for (const part of notesStr.split('|')) {
         const trimmed = part.trim();
-        if (/INSPECTIONS?\s*(@|—|-)/i.test(trimmed) || trimmed.includes('👩‍💼')) {
-          return trimmed;
-        }
+        if (/INSPECTIONS?\s*(@|—|-)/i.test(trimmed) || trimmed.includes('👩‍💼')) return trimmed;
       }
       return null;
     }
 
     function getDailyInspectionEntries(date) {
       if (!date || !state.schedules[date]) return [];
-
       const entries = [];
       state.schedules[date].forEach(item => {
         const inspNote = extractInspectionNote(item.notes);
-        if (inspNote) {
-          const codeVal = (item.type === 'CHECKIN' ? item.newCode : item.lastCode) || '';
-          entries.push({
-            unit: item.unit,
-            cleaner: item.cleaner,
-            code: codeVal.trim(),
-            inspection: inspNote
-          });
-        }
+        if (inspNote) entries.push({ unit: item.unit, cleaner: item.cleaner, code: ((item.type === 'CHECKIN' ? item.newCode : item.lastCode) || '').trim(), inspection: inspNote });
       });
       return entries;
     }
 
     function renderDailyInspections(date) {
-      const box = document.getElementById('daily-inspection-box');
-      const titleEl = document.getElementById('daily-inspection-title');
-      const listContainer = document.getElementById('daily-inspection-list');
-      const countPill = document.getElementById('daily-inspection-count');
+      const box = document.getElementById('daily-inspection-box'), titleEl = document.getElementById('daily-inspection-title'), listContainer = document.getElementById('daily-inspection-list'), countPill = document.getElementById('daily-inspection-count');
       if (!box || !listContainer || !date) return;
-
       const [y, m, d] = date.split('-').map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
-
-      box.classList.remove('hidden');
-      if (titleEl) {
-        titleEl.innerText = `${dayName} INSPECTIONS LIST`;
-      }
-
+      titleEl.innerText = `${new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()} INSPECTIONS LIST`;
       const entries = getDailyInspectionEntries(date);
-      countPill.innerText = entries.length;
-      listContainer.innerHTML = '';
-
-      if (entries.length === 0) {
-        listContainer.innerHTML = `<div class="text-slate-400 italic text-xs py-1">No units tagged with "👩‍💼INSPECTION @ XX:XX" in notes yet.</div>`;
-        return;
-      }
-
+      countPill.innerText = entries.length; listContainer.innerHTML = '';
+      if (entries.length === 0) { listContainer.innerHTML = `<div class="text-slate-400 italic text-xs py-1">No units tagged with "👩‍💼INSPECTION @ XX:XX" in notes yet.</div>`; return; }
       entries.forEach(entry => {
-        const unitColorClass = entry.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang';
         const row = document.createElement('div');
-        row.className = "bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 shadow-sm flex flex-col space-y-1";
-        row.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-sm ${unitColorClass}">${entry.unit}</span>
-            <span class="text-[11px] font-bold text-amber-300 bg-amber-950/60 border border-amber-700/40 px-2.5 py-0.5 rounded">${entry.inspection}</span>
-          </div>
-          <div class="text-xs font-mono font-semibold text-slate-300">
-            <span class="text-slate-400">CODE:</span> ${entry.code || '<span class="text-slate-500 italic">None</span>'}
-          </div>
-        `;
+        row.className = "bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-col space-y-1";
+        row.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm ${entry.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}">${entry.unit}</span><span class="text-[11px] font-bold text-amber-300 bg-amber-950/60 border border-amber-700/40 px-2.5 py-0.5 rounded">${entry.inspection}</span></div><div class="text-xs font-mono font-semibold text-slate-300"><span class="text-slate-400">CODE:</span> ${entry.code || '<span class="text-slate-500 italic">None</span>'}</div>`;
         listContainer.appendChild(row);
       });
     }
 
     function copyDailyInspections() {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
       const entries = getDailyInspectionEntries(date);
-
-      if (entries.length === 0) {
-        showToast("Empty", "No inspections found to copy.");
-        return;
-      }
-
-      const [y, m, d] = date.split('-').map(Number);
-      const dayName = new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' });
-
-      const formattedText = entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n');
-      navigator.clipboard.writeText(formattedText).then(() => {
-        showToast("Copied", `${dayName} inspections list copied to clipboard.`);
-      }).catch(err => {
-        console.error("Copy failed: ", err);
-      });
+      if (entries.length === 0) return;
+      navigator.clipboard.writeText(entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n')).then(() => showToast("Copied", "Inspections copied."));
     }
 
     function renderDailyView() {
-      const picker = document.getElementById('daily-date-picker')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('daily-date-picker').value;
-      
-      if (picker && picker.selectedDates.length > 0) {
-        const d = picker.selectedDates[0];
-        document.getElementById('daily-date-label').innerText = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
-      }
-
-      const fCheckout = document.getElementById('daily-florence-checkout');
-      const fCheckin = document.getElementById('daily-florence-checkin');
-      const yCheckout = document.getElementById('daily-yang-checkout');
-      const yCheckin = document.getElementById('daily-yang-checkin');
-
+      const p = document.getElementById('daily-date-picker')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('daily-date-picker').value;
+      if (p && p.selectedDates.length > 0) document.getElementById('daily-date-label').innerText = p.selectedDates[0].toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      const fCheckout = document.getElementById('daily-florence-checkout'), fCheckin = document.getElementById('daily-florence-checkin'), yCheckout = document.getElementById('daily-yang-checkout'), yCheckin = document.getElementById('daily-yang-checkin');
       [fCheckout, fCheckin, yCheckout, yCheckin].forEach(el => el.innerHTML = '');
-
-      const items = state.schedules[date] || [];
       let counts = { fOut: 0, fIn: 0, yOut: 0, yIn: 0 };
+      const fOutFrag = document.createDocumentFragment(), fInFrag = document.createDocumentFragment(), yOutFrag = document.createDocumentFragment(), yInFrag = document.createDocumentFragment();
 
-      const fOutFrag = document.createDocumentFragment();
-      const fInFrag = document.createDocumentFragment();
-      const yOutFrag = document.createDocumentFragment();
-      const yInFrag = document.createDocumentFragment();
-
-      items.forEach(item => {
+      (state.schedules[date] || []).forEach(item => {
         const parsed = formatUnitText(item.raw || item.formatted || item.unit, item.type === 'CHECKIN');
-        const isChecked = item.checked ? true : false;
-        
+        const isChecked = !!item.checked;
         const div = document.createElement('div');
-        div.className = `unit-row-container daily-unit-container glass-card px-2 py-1 rounded-lg border border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 my-1 transition-all ${isChecked ? 'opacity-40 line-through bg-slate-950/50' : ''}`;
-        
-        if (item.type === 'CHECKOUT') {
-          div.innerHTML = `
-            <div class="flex items-center gap-2.5 w-full sm:w-[150px] shrink-0">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckStatus('${date}', ${item.id}, this)" class="w-4 h-4 text-cyan-500 rounded border-slate-700 bg-slate-950 focus:ring-cyan-400 cursor-pointer">
-              <div class="unit-text text-sm font-extrabold tracking-tight ${item.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" data-unit-clean="${parsed.raw}">${parsed.formatted}</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto text-xs shrink-0 flex-1 justify-end">
-              <input type="text" maxlength="15" value="${item.lastCode || ''}" oninput="updateItemField('${date}', ${item.id}, 'lastCode', this.value)" class="px-2 py-1 border border-slate-700 rounded text-xs font-semibold w-28 font-mono bg-slate-950 text-white shrink-0">
-              <input type="text" value="${item.notes || ''}" oninput="updateItemField('${date}', ${item.id}, 'notes', this.value)" class="px-2.5 py-1 border border-slate-700 rounded text-xs font-semibold flex-1 min-w-[180px] bg-slate-950 text-white shrink-0">
-              <button onclick="clearItemInputs('${date}', ${item.id}, 'checkout')" title="Clear Code & Notes" class="px-2 py-1 bg-rose-950/60 hover:bg-rose-900/60 text-rose-400 rounded border border-rose-900 font-bold shrink-0 text-[11px]">Clear</button>
-            </div>
-          `;
-        } else {
-          div.innerHTML = `
-            <div class="flex items-center gap-2.5 w-full sm:w-[150px] shrink-0">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckStatus('${date}', ${item.id}, this)" class="w-4 h-4 text-cyan-500 rounded border-slate-700 bg-slate-950 focus:ring-cyan-400 cursor-pointer">
-              <div class="unit-text text-sm font-extrabold tracking-tight ${item.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" data-unit-clean="${parsed.raw}">${parsed.formatted}</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto text-xs shrink-0 flex-1 justify-end">
-              <input type="text" maxlength="15" value="${item.newCode || ''}" oninput="updateItemField('${date}', ${item.id}, 'newCode', this.value)" class="px-2 py-1 border border-slate-700 rounded text-xs font-semibold w-28 font-mono bg-slate-950 text-white shrink-0">
-              <input type="text" value="${item.notes || ''}" oninput="updateItemField('${date}', ${item.id}, 'notes', this.value)" class="px-2.5 py-1 border border-slate-700 rounded text-xs font-semibold flex-1 min-w-[180px] bg-slate-950 text-white shrink-0">
-              <button onclick="clearItemInputs('${date}', ${item.id}, 'checkin')" title="Clear New Code & Notes" class="px-2 py-1 bg-rose-950/60 hover:bg-rose-900/60 text-rose-400 rounded border border-rose-900 font-bold shrink-0 text-[11px]">Clear</button>
-            </div>
-          `;
-        }
-
+        div.className = `unit-row-container daily-unit-container glass-card px-2 py-1 rounded-lg border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 my-1 ${isChecked ? 'opacity-40 line-through bg-slate-950/50' : ''}`;
+        const codeField = item.type === 'CHECKOUT' ? 'lastCode' : 'newCode';
+        const codeVal = item.type === 'CHECKOUT' ? (item.lastCode || '') : (item.newCode || '');
+        const clearType = item.type === 'CHECKOUT' ? 'checkout' : 'checkin';
+        div.innerHTML = `
+          <div class="flex items-center gap-2.5 w-full sm:w-[150px] shrink-0">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckStatus('${date}', ${item.id}, this)" class="w-4 h-4 text-cyan-500 rounded border-slate-700 bg-slate-950 cursor-pointer">
+            <div class="unit-text text-sm font-extrabold tracking-tight ${item.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" data-unit-clean="${parsed.raw}">${parsed.formatted}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto text-xs shrink-0 flex-1 justify-end">
+            <input type="text" maxlength="15" value="${codeVal}" oninput="updateItemField('${date}', ${item.id}, '${codeField}', this.value)" class="px-2 py-1 border border-slate-700 rounded text-xs font-semibold w-28 font-mono bg-slate-950 text-white shrink-0">
+            <input type="text" value="${item.notes || ''}" oninput="updateItemField('${date}', ${item.id}, 'notes', this.value)" class="px-2.5 py-1 border border-slate-700 rounded text-xs font-semibold flex-1 min-w-[180px] bg-slate-950 text-white shrink-0">
+            <button onclick="clearItemInputs('${date}', ${item.id}, '${clearType}')" class="px-2 py-1 bg-rose-950/60 text-rose-400 rounded border border-rose-900 font-bold shrink-0 text-[11px]">Clear</button>
+          </div>`;
         if (item.cleaner === 'FLORENCE') {
-          if (item.type === 'CHECKOUT') { fOutFrag.appendChild(div); counts.fOut++; }
-          else { fInFrag.appendChild(div); counts.fIn++; }
+          if (item.type === 'CHECKOUT') { fOutFrag.appendChild(div); counts.fOut++; } else { fInFrag.appendChild(div); counts.fIn++; }
         } else {
-          if (item.type === 'CHECKOUT') { yOutFrag.appendChild(div); counts.yOut++; }
-          else { yInFrag.appendChild(div); counts.yIn++; }
+          if (item.type === 'CHECKOUT') { yOutFrag.appendChild(div); counts.yOut++; } else { yInFrag.appendChild(div); counts.yIn++; }
         }
       });
 
-      fCheckout.appendChild(fOutFrag);
-      fCheckin.appendChild(fInFrag);
-      yCheckout.appendChild(yOutFrag);
-      yCheckin.appendChild(yInFrag);
-
+      fCheckout.appendChild(fOutFrag); fCheckin.appendChild(fInFrag); yCheckout.appendChild(yOutFrag); yCheckin.appendChild(yInFrag);
       document.getElementById('count-daily-f-out').innerText = counts.fOut;
       document.getElementById('count-daily-f-in').innerText = counts.fIn;
       document.getElementById('count-daily-y-out').innerText = counts.yOut;
       document.getElementById('count-daily-y-in').innerText = counts.yIn;
-
-      document.getElementById('count-daily-f-out').className = counts.fOut > 0 ? 'count-pill' : 'count-pill-zero';
-      document.getElementById('count-daily-f-in').className = counts.fIn > 0 ? 'count-pill' : 'count-pill-zero';
-      document.getElementById('count-daily-y-out').className = counts.yOut > 0 ? 'count-pill' : 'count-pill-zero';
-      document.getElementById('count-daily-y-in').className = counts.yIn > 0 ? 'count-pill' : 'count-pill-zero';
-
       renderDailyInspections(date);
     }
 
     function processWeeklyInput() {
-      const picker = document.getElementById('weekly-target-date')._flatpickr;
-      const date = picker && picker.selectedDates.length > 0 ? toLocalISO(picker.selectedDates[0]) : document.getElementById('weekly-target-date').value;
-      const type = document.getElementById('weekly-entry-type').value;
+      const p = document.getElementById('weekly-target-date')._flatpickr;
+      const date = p && p.selectedDates.length > 0 ? toLocalISO(p.selectedDates[0]) : document.getElementById('weekly-target-date').value;
       const text = document.getElementById('weekly-input').value;
-
       if (!date || !text.trim()) return;
-
-      processInputLines(date, text, type);
-      
+      processInputLines(date, text, document.getElementById('weekly-entry-type').value);
       document.getElementById('weekly-input').value = '';
-      
-      renderWeeklyView();
-      render15DayView();
-      renderDailyView();
+      renderWeeklyView(); render15DayView(); renderDailyView();
     }
 
     function switchCleanerTab(cleaner) {
       state.activeCleanerTab = cleaner;
       document.getElementById('weekly-florence-section').classList.toggle('hidden', cleaner !== 'FLORENCE');
       document.getElementById('weekly-yang-section').classList.toggle('hidden', cleaner !== 'YANG');
-      
-      document.getElementById('cleaner-tab-florence').className = cleaner === 'FLORENCE' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-sm' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
-      document.getElementById('cleaner-tab-yang').className = cleaner === 'YANG' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-cyan-600 text-white shadow-sm' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
+      document.getElementById('cleaner-tab-florence').className = cleaner === 'FLORENCE' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
+      document.getElementById('cleaner-tab-yang').className = cleaner === 'YANG' ? 'px-4 py-1.5 text-xs font-bold rounded-lg bg-cyan-600 text-white' : 'px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
     }
 
     function getWeekDates(anchorDateStr) {
       const [year, month, dayNum] = anchorDateStr.split('-').map(Number);
       const anchor = new Date(year, month - 1, dayNum);
       const day = anchor.getDay();
-      const offsetToMonday = day === 0 ? -6 : 1 - day;
-      const monday = new Date(year, month - 1, dayNum + offsetToMonday);
-
-      const days = [];
-      for (let i = 0; i < 7; i++) {
-        days.push(toLocalISO(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
-      }
-      return days;
+      const monday = new Date(year, month - 1, dayNum + (day === 0 ? -6 : 1 - day));
+      return Array.from({ length: 7 }, (_, i) => toLocalISO(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
     }
 
     function renderWeeklyView() {
       const anchor = document.getElementById('weekly-picker').value || toLocalISO(new Date());
       const weekDates = getWeekDates(anchor);
-
       const rangeLabel = document.getElementById('weekly-range-label');
       if (rangeLabel) {
-        const fmt = (s) => {
-          const [yy, mm, dd] = s.split('-').map(Number);
-          return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
-        };
+        const fmt = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase(); };
         rangeLabel.innerText = `${fmt(weekDates[0])} – ${fmt(weekDates[6])}`;
       }
-
-      const fOutGrid = document.getElementById('f-weekly-checkout-grid');
-      const fInGrid = document.getElementById('f-weekly-checkin-grid');
-      const yOutGrid = document.getElementById('y-weekly-checkout-grid');
-      const yInGrid = document.getElementById('y-weekly-checkin-grid');
-
+      const fOutGrid = document.getElementById('f-weekly-checkout-grid'), fInGrid = document.getElementById('f-weekly-checkin-grid'), yOutGrid = document.getElementById('y-weekly-checkout-grid'), yInGrid = document.getElementById('y-weekly-checkin-grid');
       [fOutGrid, fInGrid, yOutGrid, yInGrid].forEach(g => g.innerHTML = '');
+      const fOutFrag = document.createDocumentFragment(), fInFrag = document.createDocumentFragment(), yOutFrag = document.createDocumentFragment(), yInFrag = document.createDocumentFragment();
 
-      const fOutFrag = document.createDocumentFragment();
-      const fInFrag = document.createDocumentFragment();
-      const yOutFrag = document.createDocumentFragment();
-      const yInFrag = document.createDocumentFragment();
-
-      weekDates.forEach((dateStr) => {
+      weekDates.forEach(dateStr => {
         const [y, m, d] = dateStr.split('-').map(Number);
         const dateObj = new Date(y, m - 1, d);
-        const shortWeekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-        const shortMon = dateObj.toLocaleDateString('en-US', { month: 'numeric' });
-        const dayNum = String(d).padStart(2, '0');
-        const dayLabel = `${shortWeekday} ${shortMon}/${dayNum}`;
-
+        const dayLabel = `${dateObj.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()} ${dateObj.toLocaleDateString('en-US', { month: 'numeric' })}/${String(d).padStart(2, '0')}`;
         const createCol = (cleaner, type) => {
           const items = (state.schedules[dateStr] || []).filter(i => i.cleaner === cleaner && i.type === type);
-          const count = items.length;
-          const badgeClass = count > 0 ? 'count-pill' : 'count-pill-zero';
-
           const col = document.createElement('div');
           col.className = "px-0.5 py-1.5 space-y-1.5 border-r border-slate-800 w-full overflow-hidden min-w-0";
-          col.innerHTML = `<div class="font-black text-[10.5px] text-cyan-200 border-b border-slate-800 pb-1 mb-1 text-center no-copy bg-slate-950/90 rounded py-1.5 tracking-tighter whitespace-nowrap overflow-hidden flex items-center justify-center">${dayLabel}<span class="${badgeClass}">${count}</span></div>`;
-
+          col.innerHTML = `<div class="font-black text-[10.5px] text-cyan-200 border-b border-slate-800 pb-1 mb-1 text-center no-copy bg-slate-950/90 rounded py-1.5 whitespace-nowrap overflow-hidden flex items-center justify-center">${dayLabel}<span class="${items.length > 0 ? 'count-pill' : 'count-pill-zero'}">${items.length}</span></div>`;
           items.forEach(item => {
             const parsed = formatUnitText(item.raw || item.formatted || item.unit, type === 'CHECKIN');
             const row = document.createElement('div');
-            row.className = "bg-slate-950 px-1 py-1.5 rounded-md border border-slate-800 shadow-2xs flex justify-center items-center my-0.5 w-full unit-row-container";
+            row.className = "bg-slate-950 px-1 py-1.5 rounded-md border border-slate-800 flex justify-center items-center my-0.5 w-full unit-row-container";
             row.innerHTML = `<div class="unit-text text-[11px] font-bold ${cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}" data-unit-clean="${parsed.raw}">${parsed.formatted}</div>`;
             col.appendChild(row);
           });
-
           return col;
         };
-
-        fOutFrag.appendChild(createCol('FLORENCE', 'CHECKOUT'));
-        fInFrag.appendChild(createCol('FLORENCE', 'CHECKIN'));
-        yOutFrag.appendChild(createCol('YANG', 'CHECKOUT'));
-        yInFrag.appendChild(createCol('YANG', 'CHECKIN'));
+        fOutFrag.appendChild(createCol('FLORENCE', 'CHECKOUT')); fInFrag.appendChild(createCol('FLORENCE', 'CHECKIN'));
+        yOutFrag.appendChild(createCol('YANG', 'CHECKOUT')); yInFrag.appendChild(createCol('YANG', 'CHECKIN'));
       });
-
-      fOutGrid.appendChild(fOutFrag);
-      fInGrid.appendChild(fInFrag);
-      yOutGrid.appendChild(yOutFrag);
-      yInGrid.appendChild(yInFrag);
+      fOutGrid.appendChild(fOutFrag); fInGrid.appendChild(fInFrag); yOutGrid.appendChild(yOutFrag); yInGrid.appendChild(yInFrag);
     }
 
     function attachExplicitClickOpen(instance) {
       const targetInput = instance.altInput || instance.input;
-      if (!targetInput) return;
-      targetInput.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (!instance.isOpen) {
-          instance.open();
-        }
-      });
+      if (targetInput) targetInput.addEventListener('click', e => { e.stopPropagation(); if (!instance.isOpen) instance.open(); });
     }
 
-    const dateFormatConfig = {
-      altInput: true,
-      altFormat: "D, M j, Y",
-      dateFormat: "Y-m-d",
-      defaultDate: "today",
-      theme: "dark",
-      allowInput: false,
-      clickOpens: false,
-      onReady: function(selectedDates, dateStr, instance) {
-        attachExplicitClickOpen(instance);
-      }
-    };
+    const dateFormatConfig = { altInput: true, altFormat: "D, M j, Y", dateFormat: "Y-m-d", defaultDate: "today", theme: "dark", allowInput: false, clickOpens: false, onReady: (_, __, inst) => attachExplicitClickOpen(inst) };
+    const dailyPicker = flatpickr("#daily-date-picker", { ...dateFormatConfig, onChange: () => renderDailyView() });
+    const weeklyPicker = flatpickr("#weekly-picker", { ...dateFormatConfig, locale: { firstDayOfWeek: 1 }, onChange: () => renderWeeklyView() });
+    const weeklyTargetPicker = flatpickr("#weekly-target-date", { ...dateFormatConfig });
+    const modalPicker = flatpickr("#modal-date-picker", { ...dateFormatConfig, onChange: () => loadModalDateEntries() });
+    const fifteenMonthPicker = flatpickr("#fifteen-month-picker", { altInput: true, altFormat: "F Y", dateFormat: "Y-m", defaultDate: "today", theme: "dark", allowInput: false, clickOpens: false, onReady: (_, __, inst) => attachExplicitClickOpen(inst), onChange: () => render15DayView() });
 
-    const dailyPicker = flatpickr("#daily-date-picker", {
-      ...dateFormatConfig,
-      defaultDate: "today",
-      onChange: function(selectedDates, dateStr, instance) {
-        renderDailyView();
-      }
-    });
-
-    const weeklyPicker = flatpickr("#weekly-picker", {
-      ...dateFormatConfig,
-      defaultDate: "today",
-      locale: { firstDayOfWeek: 1 },
-      onChange: function() { renderWeeklyView(); }
-    });
-
-    const weeklyTargetPicker = flatpickr("#weekly-target-date", {
-      ...dateFormatConfig,
-      defaultDate: "today"
-    });
-
-    const modalPicker = flatpickr("#modal-date-picker", {
-      ...dateFormatConfig,
-      defaultDate: "today",
-      onChange: function(selectedDates, dateStr, instance) {
-        loadModalDateEntries();
-      }
-    });
-
-    const fifteenMonthPicker = flatpickr("#fifteen-month-picker", {
-      altInput: true,
-      altFormat: "F Y",
-      dateFormat: "Y-m",
-      defaultDate: "today",
-      theme: "dark",
-      allowInput: false,
-      clickOpens: false,
-      onReady: function(selectedDates, dateStr, instance) {
-        attachExplicitClickOpen(instance);
-      },
-      onChange: function(selectedDates, dateStr, instance) {
-        render15DayView();
-      }
-    });
-
-    // Initial local render + start Firebase live sync
-    updateMasterCount();
-    renderMasterDB();
-    renderWeeklyView();
-    render15DayView();
-    renderDailyView();
-    initRealtimeListener();
+    updateMasterCount(); renderMasterDB(); renderWeeklyView(); render15DayView(); renderDailyView();
   </script>
 </body>
 </html>
