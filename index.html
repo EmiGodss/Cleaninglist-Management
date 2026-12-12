@@ -244,16 +244,31 @@
           </div>
         </div>
 
-        <div id="daily-inspection-box" class="glass-card p-5 rounded-2xl shadow-sm border border-amber-500/40 bg-amber-950/15 space-y-3 max-w-2xl">
-          <div class="flex justify-between items-center border-b border-amber-500/20 pb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="text-base">👩‍💼</span>
-              <h3 id="daily-inspection-title" class="text-sm font-extrabold text-amber-300 uppercase tracking-wider">Daily Inspections List</h3>
-              <span id="daily-inspection-count" class="count-pill bg-amber-900/80 text-amber-200 border border-amber-600/40">0</span>
+        <!-- DAILY INSPECTIONS (MAIN + AU5001/AU5002 SIDE BY SIDE) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div id="daily-inspection-box" class="glass-card p-5 rounded-2xl shadow-sm border border-amber-500/40 bg-amber-950/15 space-y-3">
+            <div class="flex justify-between items-center border-b border-amber-500/20 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-base">👩‍💼</span>
+                <h3 id="daily-inspection-title" class="text-sm font-extrabold text-amber-300 uppercase tracking-wider">Daily Inspections List</h3>
+                <span id="daily-inspection-count" class="count-pill bg-amber-900/80 text-amber-200 border border-amber-600/40">0</span>
+              </div>
+              <button onclick="copyDailyInspections()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold rounded-lg text-xs">Copy List</button>
             </div>
-            <button onclick="copyDailyInspections()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold rounded-lg text-xs">Copy List</button>
+            <div id="daily-inspection-list" class="flex flex-col space-y-2.5 text-xs"></div>
           </div>
-          <div id="daily-inspection-list" class="flex flex-col space-y-2.5 text-xs"></div>
+
+          <div id="au-inspection-box" class="glass-card p-5 rounded-2xl shadow-sm border border-cyan-500/40 bg-cyan-950/15 space-y-3">
+            <div class="flex justify-between items-center border-b border-cyan-500/20 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🏢</span>
+                <h3 id="au-inspection-title" class="text-sm font-extrabold text-cyan-300 uppercase tracking-wider">AU5001 &amp; AU5002 Inspections</h3>
+                <span id="au-inspection-count" class="count-pill bg-cyan-900/80 text-cyan-200 border border-cyan-600/40">0</span>
+              </div>
+              <button onclick="copyAuInspections()" class="px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 font-extrabold rounded-lg text-xs">Copy List</button>
+            </div>
+            <div id="au-inspection-list" class="flex flex-col space-y-2.5 text-xs"></div>
+          </div>
         </div>
       </div>
 
@@ -1198,7 +1213,6 @@
       return match && match.accessCode ? match.accessCode.trim().slice(0, 15) : '';
     }
 
-    // Resolves effective code for an item: uses saved code if present, otherwise falls back to Master DB accessCode
     function resolveItemCode(item, persistIfDefault = false) {
       if (!item) return '';
       const field = item.type === 'CHECKIN' ? 'newCode' : 'lastCode';
@@ -1315,6 +1329,12 @@
       renderDailyView(); saveState();
     }
 
+    const SEPARATE_AGENT_UNITS = new Set(['AU5001', 'AU5002']);
+
+    function isSeparateAgentUnit(unitCode) {
+      return SEPARATE_AGENT_UNITS.has(String(unitCode || '').trim().toUpperCase());
+    }
+
     function extractInspectionNote(notesStr) {
       if (!notesStr) return null;
       for (const part of notesStr.split('|')) {
@@ -1324,10 +1344,13 @@
       return null;
     }
 
-    function getDailyInspectionEntries(date) {
+    function getDailyInspectionEntries(date, separateOnly = false) {
       if (!date || !state.schedules[date]) return [];
       const entries = [];
       state.schedules[date].forEach(item => {
+        const isAuSpecial = isSeparateAgentUnit(item.unit);
+        if (separateOnly !== isAuSpecial) return;
+
         const inspNote = extractInspectionNote(item.notes);
         if (inspNote) {
           entries.push({
@@ -1341,27 +1364,60 @@
       return entries;
     }
 
-    function renderDailyInspections(date) {
-      const box = document.getElementById('daily-inspection-box'), titleEl = document.getElementById('daily-inspection-title'), listContainer = document.getElementById('daily-inspection-list'), countPill = document.getElementById('daily-inspection-count');
-      if (!box || !listContainer || !date) return;
-      const [y, m, d] = date.split('-').map(Number);
-      titleEl.innerText = `${new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()} INSPECTIONS LIST`;
-      const entries = getDailyInspectionEntries(date);
-      countPill.innerText = entries.length; listContainer.innerHTML = '';
-      if (entries.length === 0) { listContainer.innerHTML = `<div class="text-slate-400 italic text-xs py-1">No units tagged with "👩‍💼INSPECTION @ XX:XX" in notes yet.</div>`; return; }
+    function renderInspectionRows(container, entries, emptyMessage) {
+      container.innerHTML = '';
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="text-slate-400 italic text-xs py-1">${emptyMessage}</div>`;
+        return;
+      }
       entries.forEach(entry => {
         const row = document.createElement('div');
         row.className = "bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-col space-y-1";
         row.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm ${entry.cleaner === 'FLORENCE' ? 'unit-florence' : 'unit-yang'}">${entry.unit}</span><span class="text-[11px] font-bold text-amber-300 bg-amber-950/60 border border-amber-700/40 px-2.5 py-0.5 rounded">${entry.inspection}</span></div><div class="text-xs font-mono font-semibold text-slate-300"><span class="text-slate-400">CODE:</span> ${entry.code || '<span class="text-slate-500 italic">None</span>'}</div>`;
-        listContainer.appendChild(row);
+        container.appendChild(row);
       });
+    }
+
+    function renderDailyInspections(date) {
+      if (!date) return;
+      const [y, m, d] = date.split('-').map(Number);
+      const weekdayLabel = new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+
+      // Main team inspections (excludes AU5001 & AU5002)
+      const mainTitle = document.getElementById('daily-inspection-title');
+      const mainList = document.getElementById('daily-inspection-list');
+      const mainCount = document.getElementById('daily-inspection-count');
+      if (mainTitle && mainList && mainCount) {
+        mainTitle.innerText = `${weekdayLabel} INSPECTIONS LIST`;
+        const mainEntries = getDailyInspectionEntries(date, false);
+        mainCount.innerText = mainEntries.length;
+        renderInspectionRows(mainList, mainEntries, 'No units tagged with "👩‍💼INSPECTION @ XX:XX" in notes yet.');
+      }
+
+      // Separate agent team inspections (AU5001 & AU5002 only)
+      const auTitle = document.getElementById('au-inspection-title');
+      const auList = document.getElementById('au-inspection-list');
+      const auCount = document.getElementById('au-inspection-count');
+      if (auTitle && auList && auCount) {
+        auTitle.innerText = `${weekdayLabel} — AU5001 & AU5002 INSPECTIONS`;
+        const auEntries = getDailyInspectionEntries(date, true);
+        auCount.innerText = auEntries.length;
+        renderInspectionRows(auList, auEntries, 'No AU5001 or AU5002 units tagged with an inspection note yet.');
+      }
     }
 
     function copyDailyInspections() {
       const date = getPickerISO('daily-date-picker', dailyPicker);
-      const entries = getDailyInspectionEntries(date);
+      const entries = getDailyInspectionEntries(date, false);
       if (entries.length === 0) return;
-      navigator.clipboard.writeText(entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n')).then(() => showToast("Copied", "Inspections copied."));
+      navigator.clipboard.writeText(entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n')).then(() => showToast("Copied", "Main inspections copied."));
+    }
+
+    function copyAuInspections() {
+      const date = getPickerISO('daily-date-picker', dailyPicker);
+      const entries = getDailyInspectionEntries(date, true);
+      if (entries.length === 0) return;
+      navigator.clipboard.writeText(entries.map(e => `${e.unit} — ${e.inspection}\nCODE: ${e.code}`).join('\n')).then(() => showToast("Copied", "AU5001 & AU5002 inspections copied."));
     }
 
     function renderDailyView() {
